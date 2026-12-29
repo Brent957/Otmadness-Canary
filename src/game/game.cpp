@@ -6527,8 +6527,8 @@ void Game::playerLootNearby(uint32_t playerId) {
 	uint32_t corpsesLooted = 0;
 	bool anyCorpseFound = false;
 
-	for (int32_t x = -1; x <= 1; ++x) {
-		for (int32_t y = -1; y <= 1; ++y) {
+	for (int32_t x = -4; x <= 4; ++x) {
+		for (int32_t y = -4; y <= 4; ++y) {
 			const TileItemVector* itemVector = getNearbyLootItems(*this, playerPos, x, y);
 			if (!itemVector) {
 				continue;

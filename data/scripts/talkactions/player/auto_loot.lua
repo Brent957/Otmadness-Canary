@@ -1,22 +1,26 @@
 local feature = TalkAction("!autoloot")
 
 local validValues = {
-	-- "all",
+	"all",
 	"on",
 	"off",
 }
 
 function feature.onSay(player, words, param)
 	if not configManager.getBoolean(configKeys.AUTOLOOT) then
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "AutoLoot is currently disabled in config.lua.")
 		return true
 	end
 	if configManager.getBoolean(configKeys.VIP_SYSTEM_ENABLED) and configManager.getBoolean(configKeys.VIP_AUTOLOOT_VIP_ONLY) and not player:isVip() then
 		player:sendCancelMessage("You need to be VIP to use this command!")
 		return true
 	end
+	param = (param or ""):lower():trim()
 	if not table.contains(validValues, param) then
+		local current = player:getFeature(Features.AutoLoot) or 0
+		local stateStr = current == 2 and "all (regular + bosses)" or (current == 1 and "on (regular kills)" or "off")
 		local validValuesStr = table.concat(validValues, "/")
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Invalid param specified. Usage: !feature [" .. validValuesStr .. "]")
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "AutoLoot is currently: " .. stateStr .. ". Usage: !autoloot [" .. validValuesStr .. "]")
 		return true
 	end
 
