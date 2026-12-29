@@ -1,0 +1,151 @@
+name: OtMadness CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate Lua, XML & OtMadness Datapack
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install LuaJIT & xmllint
+        run: sudo apt-get update && sudo apt-get install -y luajit libxml2-utils
+
+      - name: Validate Lua syntax (data/ & data-canary/)
+        run: |
+          set -euo pipefail
+          count=0
+          while IFS= read -r -d '' f; do
+            luajit -bl "$f" >/dev/null
+            count=$((count + 1))
+          done < <(find data data-canary -name '*.lua' ! -name '#*' -print0)
+          echo "Validated $count Lua files cleanly."
+
+      - name: Validate XML files
+        run: |
+          set -euo pipefail
+          for f in \
+            data/XML/vocations.xml \
+            data/items/items.xml \
+            data-canary/world/otmadnessreborn-monster.xml \
+            data-canary/world/otmadnessreborn-npc.xml \
+            data-canary/world/otmadnessreborn-house.xml \
+            data-canary/world/otmadnessreborn-zones.xml; do
+            xmllint --noout "$f"
+          done
+          echo "All XML files validated cleanly."
+
+      - name: Run Lua unit tests
+        run: |
+          set -euo pipefail
+          for f in tests/lua/test_*.lua; do
+            echo "=== $f ==="
+            luajit "$f"
+          done
+
+      - name: Audit OtMadness spells, runes, monsters, NPCs & spawns
+        run: |
+          python3 - <<'PYEOF'
+          import glob, os, re, xml.etree.ElementTree as ET
+          from collections import defaultdict
+
+          errors = []
+
+          voc_root = ET.parse("data/XML/vocations.xml").getroot()
+          valid_vocs = {v.get("name").lower() for v in voc_root.findall("vocation") if v.get("name")}
+
+          items_root = ET.parse("data/items/items.xml").getroot()
+          valid_items = set()
+          for it in items_root.findall("item"):
+              if it.get("id"):
+                  valid_items.add(int(it.get("id")))
+              elif it.get("fromid") and it.get("toid"):
+                  for i in range(int(it.get("fromid")), int(it.get("toid")) + 1):
+                      valid_items.add(i)
+
+          words_map, rune_map = defaultdict(list), defaultdict(list)
+          for pat in ["data/scripts/spells/**/*.lua", "data/scripts/runes/**/*.lua", "data-canary/scripts/spells/**/*.lua", "data-canary/scripts/otmadness/spells/**/*.lua"]:
+              for p in glob.glob(pat, recursive=True):
+                  if os.path.basename(p).startswith("#"):
+                      continue
+                  txt = open(p).read()
+                  for w in re.findall(r'spell:words\("([^"]+)"\)', txt):
+                      words_map[w.lower()].append(p)
+                  for r in re.findall(r'rune:runeId\((\d+)\)', txt):
+                      rune_map[int(r)].append(p)
+                  for vm in re.finditer(r'(?:spell|rune):vocation\(([^)]*)\)', txt, re.DOTALL):
+                      for vs in re.findall(r'"([^"]+)"', vm.group(1)):
+                          vn = vs.split(";")[0].strip().lower()
+                          if vn not in valid_vocs:
+                              errors.append(f"Unknown vocation '{vn}' in {p}")
+
+          for w, fs in words_map.items():
+              if len(fs) > 1:
+                  errors.append(f"Duplicate spell words '{w}': {fs}")
+          for r, fs in rune_map.items():
+              if len(fs) > 1:
+                  errors.append(f"Duplicate runeId {r}: {fs}")
+
+          mon_names = defaultdict(list)
+          for p in glob.glob("data-canary/monster/**/*.lua", recursive=True):
+              txt = open(p).read()
+              mo = re.search(r'Game\.createMonsterType\("([^"]+)"\)', txt)
+              if mo:
+                  mon_names[mo.group(1).lower()].append(p)
+              cm = re.search(r'monster\.corpse\s*=\s*(\d+)', txt)
+              if cm and int(cm.group(1)) > 0 and int(cm.group(1)) not in valid_items:
+                  errors.append(f"Invalid corpse {cm.group(1)} in {p}")
+              lm = re.search(r'monster\.loot\s*=\s*\{.*?\n\}', txt, re.DOTALL)
+              if lm:
+                  for iid in re.findall(r'\bid\s*=\s*(\d+)', lm.group(0)):
+                      if int(iid) not in valid_items:
+                          errors.append(f"Invalid loot id {iid} in {p}")
+
+          for n, fs in mon_names.items():
+              if len(fs) > 1:
+                  errors.append(f"Duplicate monster '{n}': {fs}")
+
+          sp_m = ET.parse("data-canary/world/otmadnessreborn-monster.xml").getroot()
+          for m in sp_m.findall(".//monster[@name]"):
+              if m.get("name").lower() not in mon_names:
+                  errors.append(f"Missing spawned monster: {m.get('name')}")
+
+          npc_names = defaultdict(list)
+          for p in glob.glob("data-canary/npc/**/*.lua", recursive=True):
+              txt = open(p).read()
+              mo = re.search(r'local\s+internalNpcName\s*=\s*"([^"]+)"', txt)
+              if mo:
+                  npc_names[mo.group(1).lower()].append(p)
+              for iid in re.findall(r'clientId\s*=\s*(\d+)', txt):
+                  if int(iid) not in valid_items:
+                      errors.append(f"Invalid NPC shop clientId {iid} in {p}")
+
+          for n, fs in npc_names.items():
+              if len(fs) > 1:
+                  errors.append(f"Duplicate NPC '{n}': {fs}")
+
+          sp_n = ET.parse("data-canary/world/otmadnessreborn-npc.xml").getroot()
+          for n in sp_n.findall(".//npc[@name]"):
+              if n.get("name").lower() not in npc_names:
+                  errors.append(f"Missing spawned NPC: {n.get('name')}")
+
+          print(f"Audited {len(mon_names)} monsters, {len(npc_names)} NPCs, {len(words_map)} instant spells, {len(rune_map)} runes.")
+          if errors:
+              for e in errors[:20]:
+                  print("ERROR:", e)
+              raise SystemExit(1)
+          print("OtMadness datapack integrity audit passed!")
+          PYEOF
