@@ -128,7 +128,7 @@ local function registerAttackSpell(def)
 	spell:level(def.level or 0)
 	spell:magicLevel(def.ml or 0)
 	spell:mana(def.mana or 0)
-	spell:isPremium(def.prem or false)
+	spell:isPremium(false)
 	if def.needDirection then
 		spell:needDirection(true)
 	end
