@@ -74,10 +74,7 @@ monster.voices = {
 	{ text = "Ribbit! Ribbit!", yell = false },
 }
 
-monster.loot = {
-	{ name = "gold coin", chance = 73230, maxCount = 10 },
-	{ name = "worm", chance = 8000 },
-}
+monster.loot = {}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -24, effect = CONST_ME_DRAWBLOOD },

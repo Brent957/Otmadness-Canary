@@ -25,6 +25,6 @@ spell:mana(5)
 spell:needDirection(true)
 spell:cooldown(4 * 1000)
 spell:groupCooldown(2 * 1000)
-spell:vocation("none")
+spell:vocation("gangster;true", "demi-god;false", "gangsta;false", "sissy;true", "admin;false", "voc that no longer exists;false")
 
 spell:register()

@@ -82,13 +82,7 @@ monster.voices = {
 	{ text = "Ribbit!", yell = false },
 }
 
-monster.loot = {
-	{ name = "gold coin", chance = 80000, maxCount = 20 },
-	{ name = "war hammer", chance = 148 },
-	{ name = "mace", chance = 2854 },
-	{ id = 3578, chance = 20000 },
-	{ name = "poisonous slime", chance = 4761 },
-}
+monster.loot = {}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -30, effect = CONST_ME_DRAWBLOOD, condition = { type = CONDITION_POISON, totalDamage = 20, interval = 4000 } },

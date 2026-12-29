@@ -74,10 +74,7 @@ monster.voices = {
 	{ text = "Grrrrrrr", yell = false },
 }
 
-monster.loot = {
-	{ id = 3577, chance = 55000, maxCount = 2 }, -- meat
-	{ id = 5897, chance = 980 }, -- wolf paw
-}
+monster.loot = {}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -20 },

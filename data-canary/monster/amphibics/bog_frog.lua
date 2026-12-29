@@ -76,11 +76,6 @@ monster.voices = {
 
 monster.loot = {}
 
-monster.defenses = {
-	defense = 5,
-	armor = 10,
-}
-
 monster.elements = {
 	{ type = COMBAT_PHYSICALDAMAGE, percent = 0 },
 	{ type = COMBAT_ENERGYDAMAGE, percent = 0 },

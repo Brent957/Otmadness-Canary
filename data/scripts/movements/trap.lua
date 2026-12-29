@@ -9,6 +9,10 @@ local traps = {
 local trap = MoveEvent()
 
 function trap.onStepIn(creature, item, position, fromPosition)
+	if OtMadness and OtMadness.isLevitating and OtMadness.isLevitating(creature) then
+		return true
+	end
+
 	local trap = traps[item.itemid]
 	if not trap then
 		return true

@@ -7,7 +7,7 @@ end
 spell:name("Enchant Staff")
 spell:words("exeta vis")
 spell:group("support")
-spell:vocation("master sorcerer;true")
+spell:vocation("sorcerer;true", "master sorcerer;false", "wizard;false", "magus;false", "necromancer;false", "gangster;true", "demi-god;false", "gangsta;false", "sissy;true", "admin;false", "voc that no longer exists;false")
 spell:id(92)
 spell:cooldown(2 * 1000)
 spell:groupCooldown(2 * 1000)

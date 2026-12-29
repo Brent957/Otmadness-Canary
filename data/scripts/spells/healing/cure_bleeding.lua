@@ -12,7 +12,7 @@ end
 spell:name("Cure Bleeding")
 spell:words("exana kor")
 spell:group("healing")
-spell:vocation("druid;true", "elder druid;true", "knight;true", "elite knight;true")
+spell:vocation("druid;true", "elder druid;false", "cleric;false", "priest;false", "shaman;false", "knight;true", "elite knight;false", "weapon master;false", "barbarian;false", "ninja;false", "gangster;true", "demi-god;false", "gangsta;false", "sissy;true", "admin;false", "voc that no longer exists;false")
 spell:castSound(SOUND_EFFECT_TYPE_SPELL_CURE_BLEEDING)
 spell:id(144)
 spell:cooldown(6000)

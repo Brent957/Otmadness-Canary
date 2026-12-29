@@ -74,19 +74,7 @@ monster.voices = {
 	chance = 10,
 }
 
-monster.loot = {
-	{ id = 2920, chance = 10000 }, -- torch
-	{ id = 2920, chance = 9880 }, -- torch
-	{ id = 3031, chance = 43900, maxCount = 10 }, -- gold coin
-	{ id = 3115, chance = 49100 }, -- bone
-	{ id = 3264, chance = 1940 }, -- sword
-	{ id = 3276, chance = 4850 }, -- hatchet
-	{ id = 3286, chance = 4850 }, -- mace
-	{ id = 3367, chance = 7520 }, -- viking helmet
-	{ id = 3411, chance = 2090 }, -- brass shield
-	{ id = 11481, chance = 9940 }, -- pelvis bone
-	{ id = 23986, chance = 1000 }, -- heavy old tome
-}
+monster.loot = {}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -20 },

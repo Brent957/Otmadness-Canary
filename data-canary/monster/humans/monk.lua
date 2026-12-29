@@ -78,21 +78,7 @@ monster.voices = {
 	{ text = "I will punish the sinners!", yell = false },
 }
 
-monster.loot = {
-	{ id = 2815, chance = 2000 }, -- scroll
-	{ id = 2885, chance = 820 }, -- brown flask
-	{ id = 2914, chance = 880 }, -- lamp
-	{ id = 3031, chance = 15000, maxCount = 18 }, -- gold coin
-	{ id = 3050, chance = 100 }, -- power ring
-	{ id = 3061, chance = 1002 }, -- life crystal
-	{ id = 3077, chance = 2240 }, -- ankh
-	{ id = 3289, chance = 440 }, -- staff
-	{ id = 3551, chance = 710 }, -- sandals
-	{ id = 3600, chance = 20000 }, -- bread
-	{ id = 9646, chance = 4930 }, -- book of prayers
-	{ id = 11492, chance = 2950 }, -- rope belt
-	{ id = 11493, chance = 1001 }, -- safety pin
-}
+monster.loot = {}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -130 },

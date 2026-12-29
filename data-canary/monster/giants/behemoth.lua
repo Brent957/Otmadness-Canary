@@ -78,33 +78,7 @@ monster.voices = {
 	{ text = "Crush the intruders!", yell = false },
 }
 
-monster.loot = {
-	{ id = 2893, chance = 100 }, -- amphora
-	{ id = 3008, chance = 2530 }, -- crystal necklace
-	{ id = 3031, chance = 595300, maxCount = 100 }, -- gold coin
-	{ id = 3031, chance = 40000, maxCount = 99 }, -- gold coin
-	{ id = 3033, chance = 6380, maxCount = 5 }, -- small amethyst
-	{ id = 3035, chance = 59800, maxCount = 5 }, -- platinum coin
-	{ id = 3058, chance = 750 }, -- strange symbol
-	{ id = 3116, chance = 670 }, -- big bone
-	{ id = 3265, chance = 5980 }, -- two handed sword
-	{ id = 3275, chance = 10510 }, -- double axe
-	{ id = 3281, chance = 1006 }, -- giant sword
-	{ id = 3304, chance = 100 }, -- crowbar
-	{ id = 3342, chance = 50 }, -- war axe
-	{ id = 3357, chance = 3930 }, -- plate armor
-	{ id = 3383, chance = 4370 }, -- dark armor
-	{ id = 3456, chance = 650 }, -- pick
-	{ id = 3554, chance = 380 }, -- steel boots
-	{ id = 3577, chance = 30000, maxCount = 6 }, -- meat
-	{ id = 5893, chance = 1090 }, -- perfect behemoth fang
-	{ id = 5930, chance = 430 }, -- behemoth claw
-	{ id = 7368, chance = 9750, maxCount = 5 }, -- assassin star
-	{ id = 7396, chance = 170 }, -- behemoth trophy
-	{ id = 7413, chance = 90 }, -- titan axe
-	{ id = 239, chance = 5120 }, -- great health potion
-	{ id = 11447, chance = 14000 }, -- battle stone
-}
+monster.loot = {}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -450 },

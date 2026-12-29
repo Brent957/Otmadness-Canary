@@ -81,6 +81,9 @@ end
 
 Blessings.PlayerDeath = function(player, corpse, killer)
 	local hasAol = (player:getSlotItem(CONST_SLOT_NECKLACE) and player:getSlotItem(CONST_SLOT_NECKLACE):getId() == ITEM_AMULETOFLOSS)
+	if not hasAol and OtMadness and OtMadness.hasDeathAmuletProtection then
+		hasAol = OtMadness.hasDeathAmuletProtection(player)
+	end
 	local hasSkull = table.contains({ SKULL_RED, SKULL_BLACK }, player:getSkull())
 	local currBlessCount = player:getBlessings()
 
@@ -89,6 +92,8 @@ Blessings.PlayerDeath = function(player, corpse, killer)
 	elseif #currBlessCount < 5 and not hasAol then
 		local equipLossChance = Blessings.LossPercent[#currBlessCount].item
 		Blessings.DropLoot(player, corpse, equipLossChance)
+	elseif hasAol and OtMadness and OtMadness.consumeDeathAmulet then
+		OtMadness.consumeDeathAmulet(player)
 	end
 
 	if not player:getSlotItem(CONST_SLOT_BACKPACK) then

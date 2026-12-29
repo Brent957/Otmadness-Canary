@@ -74,16 +74,7 @@ monster.voices = {
 	{ text = "Broar!", yell = false },
 }
 
-monster.loot = {
-	{ id = 3031, chance = 50840, maxCount = 12 }, -- gold coin
-	{ id = 3130, chance = 8300 }, -- twigs
-	{ id = 3272, chance = 15500 }, -- rapier
-	{ id = 3277, chance = 21500 }, -- spear
-	{ id = 3412, chance = 15850 }, -- wooden shield
-	{ id = 3562, chance = 1200 }, -- coat
-	{ id = 3578, chance = 18000 }, -- fish
-	{ id = 9648, chance = 2000 }, -- frosty ear of a troll
-}
+monster.loot = {}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -20 },

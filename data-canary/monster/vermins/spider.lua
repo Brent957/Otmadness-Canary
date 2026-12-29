@@ -73,10 +73,7 @@ monster.voices = {
 	chance = 10,
 }
 
-monster.loot = {
-	{ id = 3031, chance = 65150, maxCount = 5 }, -- gold coin
-	{ id = 8031, chance = 960 }, -- spider fangs
-}
+monster.loot = {}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -9 },

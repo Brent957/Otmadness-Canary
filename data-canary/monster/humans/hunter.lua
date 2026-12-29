@@ -78,25 +78,7 @@ monster.voices = {
 	{ text = "You'll make a nice trophy!", yell = false },
 }
 
-monster.loot = {
-	{ id = 2920, chance = 3300 }, -- torch
-	{ id = 3030, chance = 150 }, -- small ruby
-	{ id = 3085, chance = 3000 }, -- dragon necklace
-	{ id = 3350, chance = 5770 }, -- bow
-	{ id = 3354, chance = 5050 }, -- brass helmet
-	{ id = 3359, chance = 5070 }, -- brass armor
-	{ id = 3447, chance = 82000, maxCount = 22 }, -- arrow
-	{ id = 3448, chance = 4500, maxCount = 4 }, -- poison arrow
-	{ id = 3449, chance = 5360, maxCount = 3 }, -- burst arrow
-	{ id = 3586, chance = 20300, maxCount = 2 }, -- orange
-	{ id = 3601, chance = 11370, maxCount = 2 }, -- roll
-	{ id = 5875, chance = 610 }, -- sniper gloves
-	{ id = 5907, chance = 120 }, -- slingshot
-	{ id = 7394, chance = 190 }, -- wolf trophy
-	{ id = 7397, chance = 520 }, -- deer trophy
-	{ id = 7400, chance = 70 }, -- lion trophy
-	{ id = 11469, chance = 10240 }, -- hunter's quiver
-}
+monster.loot = {}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -20 },

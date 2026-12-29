@@ -20,7 +20,7 @@ end
 spell:name("Practise Healing")
 spell:words("exura dis")
 spell:group("healing")
-spell:vocation("none")
+spell:vocation("gangster;true", "demi-god;false", "gangsta;false", "sissy;true", "admin;false", "voc that no longer exists;false")
 spell:castSound(SOUND_EFFECT_TYPE_SPELL_PRACTISE_HEALING)
 spell:id(166)
 spell:cooldown(1 * 1000)

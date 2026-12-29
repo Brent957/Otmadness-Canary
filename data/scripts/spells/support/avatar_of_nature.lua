@@ -34,7 +34,7 @@ spell:mana(2200)
 spell:isPremium(true)
 spell:cooldown(2 * 60 * 60 * 1000) -- Default cooldown = 2 hours
 spell:groupCooldown(2 * 1000)
-spell:vocation("druid;true", "elder druid;true")
+spell:vocation("druid;true", "elder druid;false", "cleric;false", "priest;false", "shaman;false", "gangster;true", "demi-god;false", "gangsta;false", "sissy;true", "admin;false", "voc that no longer exists;false")
 spell:hasParams(true)
 spell:isAggressive(false)
 spell:needLearn(true)

@@ -76,18 +76,7 @@ monster.voices = {
 	{ text = "Your head will be mine!", yell = false },
 }
 
-monster.loot = {
-	{ id = 3267, chance = 80000 }, -- dagger
-	{ id = 3114, chance = 80000, maxCount = 2 }, -- skull
-	{ id = 3031, chance = 40000, maxCount = 20 }, -- gold coin
-	{ id = 3602, chance = 30000 }, -- brown bread
-	{ id = 3273, chance = 23000 }, -- sabre
-	{ id = 11443, chance = 10000 }, -- girlish hair decoration
-	{ id = 11444, chance = 5200 }, -- protective charm
-	{ id = 2920, chance = 1000 }, -- torch
-	{ id = 3008, chance = 260 }, -- crystal necklace
-	{ id = 3030, chance = 130 }, -- small ruby
-}
+monster.loot = {}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -45 },

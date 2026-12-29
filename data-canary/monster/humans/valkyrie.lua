@@ -78,22 +78,7 @@ monster.voices = {
 	{ text = "One more head for me!", yell = false },
 }
 
-monster.loot = {
-	{ id = 3277, chance = 55000, maxCount = 3 }, -- spear
-	{ id = 3031, chance = 32000, maxCount = 12 }, -- gold coin
-	{ id = 3577, chance = 30000 }, -- meat
-	{ id = 3358, chance = 10000 }, -- chain armor
-	{ id = 3585, chance = 7500, maxCount = 2 }, -- red apple
-	{ id = 11443, chance = 5900 }, -- girlish hair decoration
-	{ id = 3347, chance = 5155 }, -- hunting spear
-	{ id = 11444, chance = 3200 }, -- protective charm
-	{ id = 3084, chance = 1100 }, -- protection amulet
-	{ id = 3357, chance = 830 }, -- plate armor
-	{ id = 3114, chance = 760 }, -- skull
-	{ id = 266, chance = 500 }, -- health potion
-	{ id = 3275, chance = 430 }, -- double axe
-	{ id = 3028, chance = 130 }, -- small diamond
-}
+monster.loot = {}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -70 },

@@ -77,20 +77,7 @@ monster.voices = {
 	{ text = "Gruntz!", yell = false },
 }
 
-monster.loot = {
-	{ id = 3003, chance = 8000 }, -- rope
-	{ id = 3031, chance = 60000, maxCount = 10 }, -- gold coin
-	{ id = 3054, chance = 70 }, -- silver amulet
-	{ id = 3268, chance = 18000 }, -- hand axe
-	{ id = 3277, chance = 20000 }, -- spear
-	{ id = 3336, chance = 5000 }, -- studded club
-	{ id = 3355, chance = 10000 }, -- leather helmet
-	{ id = 3412, chance = 16000 }, -- wooden shield
-	{ id = 3552, chance = 10500 }, -- leather boots
-	{ id = 5096, chance = 5000 }, -- mango
-	{ id = 5901, chance = 30000 }, -- wood
-	{ id = 901, chance = 40 }, -- marlin
-}
+monster.loot = {}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -10 },

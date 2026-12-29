@@ -44,7 +44,7 @@ end
 spell:name("Sharpshooter")
 spell:words("utito tempo san")
 spell:group("support", "focus")
-spell:vocation("paladin;true", "royal paladin;true")
+spell:vocation("paladin;true", "royal paladin;false", "archer;false", "sharp shooter;false", "mercenary;false", "gangster;true", "demi-god;false", "gangsta;false", "sissy;true", "admin;false", "voc that no longer exists;false")
 spell:castSound(SOUND_EFFECT_TYPE_SPELL_SHARPSHOOTER)
 spell:id(135)
 spell:cooldown(10 * 1000)

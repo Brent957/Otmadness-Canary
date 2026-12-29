@@ -77,25 +77,7 @@ monster.voices = {
 	{ text = "Blubb Blubb", yell = false },
 }
 
-monster.loot = {
-	{ id = 3028, chance = 2439, maxCount = 2 }, -- small diamond
-	{ id = 3030, chance = 3000, maxCount = 2 }, -- small ruby
-	{ id = 3031, chance = 100000, maxCount = 100 }, -- gold coin
-	{ id = 3031, chance = 100000, maxCount = 100 }, -- gold coin
-	{ id = 3031, chance = 100000, maxCount = 72 }, -- gold coin
-	{ id = 3032, chance = 5366, maxCount = 3 }, -- small emerald
-	{ id = 3034, chance = 5710 }, -- talon
-	{ id = 3035, chance = 95000, maxCount = 6 }, -- platinum coin
-	{ id = 3037, chance = 1219 }, -- yellow gem
-	{ id = 3038, chance = 613 }, -- green gem
-	{ id = 3039, chance = 1538 }, -- red gem
-	{ id = 3041, chance = 300 }, -- blue gem
-	{ id = 5944, chance = 20000 }, -- soul orb
-	{ id = 6299, chance = 3030 }, -- death ring
-	{ id = 6499, chance = 20320 }, -- demonic essence
-	{ id = 9054, chance = 14210 }, -- glob of acid slime
-	{ id = 9055, chance = 12000 }, -- glob of tar
-}
+monster.loot = {}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -240, condition = { type = CONDITION_POISON, totalDamage = 150, interval = 4000 } },

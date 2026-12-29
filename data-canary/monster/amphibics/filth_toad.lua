@@ -72,13 +72,7 @@ monster.voices = {
 	chance = 10,
 }
 
-monster.loot = {
-	{ name = "gold coin", chance = 75000, maxCount = 21 },
-	{ name = "two handed sword", chance = 500 },
-	{ name = "mace", chance = 2000 },
-	{ id = 3578, chance = 22000 },
-	{ name = "poisonous slime", chance = 3000 },
-}
+monster.loot = {}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -30, effect = CONST_ME_DRAWBLOOD, condition = { type = CONDITION_POISON, totalDamage = 20, interval = 4000 } },

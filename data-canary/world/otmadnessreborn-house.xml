@@ -1,0 +1,179 @@
+<?xml version='1.0' encoding='utf-8'?>
+<houses>
+	<house name="" houseid="2" entryx="978" entryy="911" entryz="0" rent="0" townid="0" size="0" clientid="0" beds="0" />
+	<house name="Enigma Plaza I" houseid="10" entryx="985" entryy="1017" entryz="7" rent="1050" townid="1" size="20" clientid="0" beds="0" />
+	<house name="Enigma Plaza II" houseid="11" entryx="984" entryy="1021" entryz="7" rent="1450" townid="1" size="28" clientid="0" beds="0" />
+	<house name="Enigma Plaza III" houseid="12" entryx="988" entryy="1022" entryz="7" rent="1100" townid="1" size="22" clientid="0" beds="0" />
+	<house name="Enigma Plaza IV" houseid="13" entryx="996" entryy="1021" entryz="7" rent="1750" townid="1" size="34" clientid="0" beds="0" />
+	<house name="Boat Lane I" houseid="14" entryx="959" entryy="981" entryz="7" rent="6300" townid="1" size="123" clientid="0" beds="0" />
+	<house name="Boat Lane II" houseid="15" entryx="977" entryy="979" entryz="7" rent="4000" townid="1" size="78" clientid="0" beds="0" />
+	<house name="Western Flat I" houseid="16" entryx="993" entryy="972" entryz="7" rent="1600" townid="1" size="30" clientid="0" beds="0" />
+	<house name="Western Flat II" houseid="17" entryx="1003" entryy="972" entryz="7" rent="1600" townid="1" size="30" clientid="0" beds="0" />
+	<house name="Western Flat III" houseid="18" entryx="997" entryy="968" entryz="6" rent="1550" townid="1" size="30" clientid="0" beds="0" />
+	<house name="Western Flat IV" houseid="19" entryx="999" entryy="968" entryz="6" rent="1550" townid="1" size="30" clientid="0" beds="0" />
+	<house name="Western Flat V" houseid="20" entryx="997" entryy="968" entryz="5" rent="1550" townid="1" size="30" clientid="0" beds="0" />
+	<house name="Western Flat VI" houseid="21" entryx="999" entryy="968" entryz="5" rent="1550" townid="1" size="30" clientid="0" beds="0" />
+	<house name="Eastern Flat I" houseid="22" entryx="1010" entryy="972" entryz="7" rent="1600" townid="1" size="30" clientid="0" beds="0" />
+	<house name="Eastern Flat II" houseid="23" entryx="1020" entryy="972" entryz="7" rent="1600" townid="1" size="30" clientid="0" beds="0" />
+	<house name="Eastern Flat III" houseid="24" entryx="1014" entryy="968" entryz="6" rent="1550" townid="1" size="30" clientid="0" beds="0" />
+	<house name="Eastern Flat IV" houseid="25" entryx="1016" entryy="968" entryz="6" rent="1550" townid="1" size="30" clientid="0" beds="0" />
+	<house name="Eastern Flat V" houseid="26" entryx="1014" entryy="968" entryz="5" rent="1550" townid="1" size="30" clientid="0" beds="0" />
+	<house name="Eastern Flat VI" houseid="27" entryx="1016" entryy="968" entryz="5" rent="1550" townid="1" size="30" clientid="0" beds="0" />
+	<house name="Ocean Mansion" houseid="28" entryx="1010" entryy="956" entryz="7" rent="2000" townid="1" size="77" clientid="0" beds="0" />
+	<house name="Ocean Plaza I" houseid="29" entryx="1012" entryy="950" entryz="7" rent="850" townid="1" size="16" clientid="0" beds="0" />
+	<house name="Ocean Plaza II" houseid="30" entryx="1017" entryy="950" entryz="7" rent="850" townid="1" size="16" clientid="0" beds="0" />
+	<house name="Ocean Plaza III" houseid="31" entryx="1022" entryy="950" entryz="7" rent="850" townid="1" size="16" clientid="0" beds="0" />
+	<house name="Guildhouse of the Park" houseid="32" entryx="1055" entryy="995" entryz="7" rent="11500" townid="1" size="214" clientid="0" beds="0" />
+	<house name="Dream Lane I" houseid="33" entryx="1026" entryy="956" entryz="7" rent="1250" townid="1" size="24" clientid="0" beds="0" />
+	<house name="Dream Lane II" houseid="34" entryx="1026" entryy="961" entryz="7" rent="1650" townid="1" size="32" clientid="0" beds="0" />
+	<house name="Dream Lane III" houseid="35" entryx="1026" entryy="965" entryz="7" rent="1250" townid="1" size="24" clientid="0" beds="0" />
+	<house name="Dream Lane IV" houseid="36" entryx="1026" entryy="969" entryz="7" rent="1250" townid="1" size="24" clientid="0" beds="0" />
+	<house name="Park Flat I" houseid="37" entryx="1044" entryy="979" entryz="7" rent="0" townid="1" size="28" clientid="0" beds="0" />
+	<house name="Park Flat II" houseid="38" entryx="1053" entryy="979" entryz="7" rent="1500" townid="1" size="24" clientid="0" beds="0" />
+	<house name="Park Flat III" houseid="39" entryx="1047" entryy="976" entryz="6" rent="1450" townid="1" size="28" clientid="0" beds="0" />
+	<house name="Park Lane I" houseid="40" entryx="1026" entryy="1015" entryz="7" rent="3750" townid="1" size="75" clientid="0" beds="0" />
+	<house name="Park Lane II" houseid="41" entryx="1035" entryy="1015" entryz="7" rent="3750" townid="1" size="75" clientid="0" beds="0" />
+	<house name="River Street I" houseid="42" entryx="963" entryy="1001" entryz="7" rent="1250" townid="1" size="24" clientid="0" beds="0" />
+	<house name="River Street II" houseid="43" entryx="963" entryy="994" entryz="7" rent="1250" townid="1" size="24" clientid="0" beds="0" />
+	<house name="River Street III" houseid="44" entryx="963" entryy="987" entryz="7" rent="1250" townid="1" size="24" clientid="0" beds="0" />
+	<house name="Wizard's House I" houseid="45" entryx="974" entryy="1000" entryz="7" rent="1250" townid="1" size="24" clientid="0" beds="0" />
+	<house name="Wizard's House II" houseid="46" entryx="974" entryy="1005" entryz="7" rent="1250" townid="1" size="24" clientid="0" beds="0" />
+	<house name="Wizard's House III" houseid="47" entryx="974" entryy="1000" entryz="6" rent="1250" townid="1" size="24" clientid="0" beds="0" />
+	<house name="Mystical House" houseid="48" entryx="974" entryy="987" entryz="7" rent="0" townid="1" size="71" clientid="0" beds="0" />
+	<house name="Guildhouse of the River" houseid="49" entryx="972" entryy="1017" entryz="7" rent="11400" townid="1" size="240" clientid="0" beds="0" />
+	<house name="newhouse I" houseid="50" entryx="1019" entryy="980" entryz="7" rent="3000" townid="1" size="55" clientid="0" beds="0" />
+	<house name="newhouse II" houseid="51" entryx="1019" entryy="985" entryz="7" rent="3000" townid="1" size="55" clientid="0" beds="0" />
+	<house name="White Mansion" houseid="52" entryx="864" entryy="909" entryz="7" rent="0" townid="1" size="2816" clientid="0" beds="0" />
+	<house name="equiproom" houseid="53" entryx="995" entryy="1023" entryz="15" rent="0" townid="1" size="234" clientid="0" beds="0" />
+	<house name="High Levels GuildHall" houseid="54" entryx="941" entryy="909" entryz="7" rent="0" townid="1" size="2279" clientid="0" beds="0" />
+	<house name="New 1" houseid="57" entryx="1110" entryy="1008" entryz="7" rent="0" townid="1" size="241" clientid="0" beds="0" />
+	<house name="New 2" houseid="58" entryx="1132" entryy="1008" entryz="7" rent="0" townid="1" size="241" clientid="0" beds="0" />
+	<house name="New 3" houseid="59" entryx="1146" entryy="1008" entryz="7" rent="0" townid="1" size="241" clientid="0" beds="0" />
+	<house name="New 4" houseid="60" entryx="1093" entryy="992" entryz="7" rent="0" townid="1" size="241" clientid="0" beds="0" />
+	<house name="New 5" houseid="61" entryx="1107" entryy="992" entryz="7" rent="0" townid="1" size="241" clientid="0" beds="0" />
+	<house name="New 6" houseid="62" entryx="1137" entryy="992" entryz="7" rent="0" townid="1" size="241" clientid="0" beds="0" />
+	<house name="New 7" houseid="63" entryx="1152" entryy="992" entryz="7" rent="0" townid="1" size="241" clientid="0" beds="0" />
+	<house name="New 8" houseid="65" entryx="1079" entryy="974" entryz="7" rent="0" townid="1" size="241" clientid="0" beds="0" />
+	<house name="New 9" houseid="66" entryx="1093" entryy="974" entryz="7" rent="0" townid="1" size="241" clientid="0" beds="0" />
+	<house name="New 10" houseid="67" entryx="1107" entryy="974" entryz="7" rent="0" townid="1" size="241" clientid="0" beds="0" />
+	<house name="New 11" houseid="68" entryx="1138" entryy="974" entryz="7" rent="0" townid="1" size="241" clientid="0" beds="0" />
+	<house name="New 12" houseid="69" entryx="1152" entryy="974" entryz="7" rent="0" townid="1" size="241" clientid="0" beds="0" />
+	<house name="New 13" houseid="70" entryx="1070" entryy="957" entryz="7" rent="0" townid="1" size="241" clientid="0" beds="0" />
+	<house name="New 14" houseid="71" entryx="1084" entryy="957" entryz="7" rent="0" townid="1" size="241" clientid="0" beds="0" />
+	<house name="New 15" houseid="72" entryx="1098" entryy="957" entryz="7" rent="0" townid="1" size="241" clientid="0" beds="0" />
+	<house name="New 16" houseid="73" entryx="1112" entryy="957" entryz="7" rent="0" townid="1" size="241" clientid="0" beds="0" />
+	<house name="New 17" houseid="74" entryx="1136" entryy="956" entryz="7" rent="0" townid="1" size="241" clientid="0" beds="0" />
+	<house name="New 18" houseid="75" entryx="1150" entryy="956" entryz="7" rent="0" townid="1" size="241" clientid="0" beds="0" />
+	<house name="New 19" houseid="76" entryx="1070" entryy="940" entryz="7" rent="0" townid="1" size="241" clientid="0" beds="0" />
+	<house name="New 20" houseid="77" entryx="1084" entryy="940" entryz="7" rent="0" townid="1" size="241" clientid="0" beds="0" />
+	<house name="New 21" houseid="78" entryx="1098" entryy="940" entryz="7" rent="0" townid="1" size="241" clientid="0" beds="0" />
+	<house name="New 22" houseid="79" entryx="1112" entryy="940" entryz="7" rent="0" townid="1" size="241" clientid="0" beds="0" />
+	<house name="New 23" houseid="80" entryx="1136" entryy="939" entryz="7" rent="0" townid="1" size="241" clientid="0" beds="0" />
+	<house name="New 24" houseid="81" entryx="1150" entryy="939" entryz="7" rent="0" townid="1" size="241" clientid="0" beds="0" />
+	<house name="New 25" houseid="82" entryx="1070" entryy="921" entryz="7" rent="0" townid="1" size="241" clientid="0" beds="0" />
+	<house name="New 26" houseid="83" entryx="1084" entryy="921" entryz="7" rent="0" townid="1" size="241" clientid="0" beds="0" />
+	<house name="New 27" houseid="84" entryx="1098" entryy="921" entryz="7" rent="0" townid="1" size="241" clientid="0" beds="0" />
+	<house name="New 28" houseid="85" entryx="1113" entryy="921" entryz="7" rent="0" townid="1" size="241" clientid="0" beds="0" />
+	<house name="New 29" houseid="86" entryx="1128" entryy="921" entryz="7" rent="0" townid="1" size="241" clientid="0" beds="0" />
+	<house name="New 30" houseid="87" entryx="1143" entryy="921" entryz="7" rent="0" townid="1" size="241" clientid="0" beds="0" />
+	<house name="Complex 1" houseid="88" entryx="890" entryy="799" entryz="7" rent="0" townid="1" size="121" clientid="0" beds="0" />
+	<house name="Complex 2" houseid="89" entryx="904" entryy="799" entryz="7" rent="0" townid="1" size="121" clientid="0" beds="0" />
+	<house name="Complex 3" houseid="90" entryx="918" entryy="799" entryz="7" rent="0" townid="1" size="121" clientid="0" beds="0" />
+	<house name="Complex 4" houseid="91" entryx="932" entryy="799" entryz="7" rent="0" townid="1" size="121" clientid="0" beds="0" />
+	<house name="Complex 5" houseid="92" entryx="946" entryy="799" entryz="7" rent="0" townid="1" size="121" clientid="0" beds="0" />
+	<house name="Complex 6" houseid="93" entryx="960" entryy="799" entryz="7" rent="0" townid="1" size="121" clientid="0" beds="0" />
+	<house name="Complex 7" houseid="94" entryx="974" entryy="799" entryz="7" rent="0" townid="1" size="121" clientid="0" beds="0" />
+	<house name="Complex 8" houseid="95" entryx="988" entryy="799" entryz="7" rent="0" townid="1" size="121" clientid="0" beds="0" />
+	<house name="Complex 9" houseid="96" entryx="1002" entryy="799" entryz="7" rent="0" townid="1" size="121" clientid="0" beds="0" />
+	<house name="Complex 10" houseid="97" entryx="1016" entryy="799" entryz="7" rent="0" townid="1" size="121" clientid="0" beds="0" />
+	<house name="Complex 11" houseid="98" entryx="1030" entryy="799" entryz="7" rent="0" townid="1" size="121" clientid="0" beds="0" />
+	<house name="Complex 12" houseid="99" entryx="890" entryy="805" entryz="7" rent="0" townid="1" size="121" clientid="0" beds="0" />
+	<house name="Complex 13" houseid="100" entryx="904" entryy="805" entryz="7" rent="0" townid="1" size="121" clientid="0" beds="0" />
+	<house name="Complex 14" houseid="101" entryx="918" entryy="805" entryz="7" rent="0" townid="1" size="121" clientid="0" beds="0" />
+	<house name="Complex 15" houseid="102" entryx="932" entryy="805" entryz="7" rent="0" townid="1" size="121" clientid="0" beds="0" />
+	<house name="Complex 16" houseid="103" entryx="946" entryy="805" entryz="7" rent="0" townid="1" size="121" clientid="0" beds="0" />
+	<house name="Complex 17" houseid="104" entryx="960" entryy="805" entryz="7" rent="0" townid="1" size="121" clientid="0" beds="0" />
+	<house name="Complex 18" houseid="105" entryx="974" entryy="805" entryz="7" rent="0" townid="1" size="121" clientid="0" beds="0" />
+	<house name="Complex 19" houseid="106" entryx="988" entryy="805" entryz="7" rent="0" townid="1" size="121" clientid="0" beds="0" />
+	<house name="Complex 20" houseid="107" entryx="1002" entryy="805" entryz="7" rent="0" townid="1" size="121" clientid="0" beds="0" />
+	<house name="Complex 21" houseid="108" entryx="1016" entryy="805" entryz="7" rent="0" townid="1" size="121" clientid="0" beds="0" />
+	<house name="Complex 22" houseid="109" entryx="1030" entryy="805" entryz="7" rent="0" townid="1" size="121" clientid="0" beds="0" />
+	<house name="Enigma Square I" houseid="110" entryx="1027" entryy="997" entryz="7" rent="0" townid="1" size="40" clientid="0" beds="0" />
+	<house name="Enigma Square II" houseid="111" entryx="1027" entryy="1008" entryz="7" rent="0" townid="1" size="40" clientid="0" beds="0" />
+	<house name="Enigma Square III" houseid="112" entryx="1030" entryy="997" entryz="7" rent="0" townid="1" size="40" clientid="0" beds="0" />
+	<house name="Enigma Square IV" houseid="113" entryx="1030" entryy="1008" entryz="7" rent="0" townid="1" size="40" clientid="0" beds="0" />
+	<house name="Enigma Square V" houseid="114" entryx="1046" entryy="997" entryz="7" rent="0" townid="1" size="40" clientid="0" beds="0" />
+	<house name="Enigma Square VI" houseid="115" entryx="1046" entryy="1008" entryz="7" rent="0" townid="1" size="40" clientid="0" beds="0" />
+	<house name="Enigma Square VII" houseid="116" entryx="1027" entryy="997" entryz="6" rent="0" townid="1" size="40" clientid="0" beds="0" />
+	<house name="Enigma Square VIII" houseid="117" entryx="1027" entryy="1008" entryz="6" rent="0" townid="1" size="40" clientid="0" beds="0" />
+	<house name="Enigma Square IX" houseid="118" entryx="1047" entryy="982" entryz="7" rent="0" townid="1" size="55" clientid="0" beds="0" />
+	<house name="Unnamed House #120" houseid="120" entryx="2809" entryy="1486" entryz="6" rent="0" townid="5" size="132" clientid="0" beds="0" />
+	<house name="Unnamed House #121" houseid="121" entryx="2751" entryy="1427" entryz="6" rent="0" townid="5" size="675" clientid="0" beds="0" />
+	<house name="Unnamed House #122" houseid="122" entryx="2750" entryy="1393" entryz="6" rent="0" townid="5" size="68" clientid="0" beds="0" />
+	<house name="Unnamed House #123" houseid="123" entryx="2869" entryy="1411" entryz="7" rent="0" townid="5" size="1078" clientid="0" beds="0" />
+	<house name="Unnamed House #124" houseid="124" entryx="2791" entryy="1473" entryz="7" rent="0" townid="5" size="3183" clientid="0" beds="0" />
+	<house name="Unnamed House #125" houseid="125" entryx="2785" entryy="1459" entryz="7" rent="0" townid="5" size="147" clientid="0" beds="0" />
+	<house name="Unnamed House #126" houseid="126" entryx="2813" entryy="1463" entryz="7" rent="0" townid="5" size="65" clientid="0" beds="0" />
+	<house name="Unnamed House #127" houseid="127" entryx="2806" entryy="1457" entryz="7" rent="0" townid="5" size="128" clientid="0" beds="0" />
+	<house name="Unnamed House #128" houseid="128" entryx="2809" entryy="1457" entryz="7" rent="0" townid="5" size="47" clientid="0" beds="0" />
+	<house name="Unnamed House #129" houseid="129" entryx="2820" entryy="1442" entryz="7" rent="0" townid="5" size="96" clientid="0" beds="0" />
+	<house name="Unnamed House #130" houseid="130" entryx="2785" entryy="1439" entryz="7" rent="0" townid="5" size="49" clientid="0" beds="0" />
+	<house name="Unnamed House #131" houseid="131" entryx="2812" entryy="1436" entryz="7" rent="0" townid="5" size="914" clientid="0" beds="0" />
+	<house name="Unnamed House #132" houseid="132" entryx="2815" entryy="1432" entryz="7" rent="0" townid="5" size="238" clientid="0" beds="0" />
+	<house name="Unnamed House #133" houseid="133" entryx="2785" entryy="1423" entryz="7" rent="0" townid="5" size="23" clientid="0" beds="0" />
+	<house name="Unnamed House #134" houseid="134" entryx="2778" entryy="1419" entryz="7" rent="0" townid="5" size="676" clientid="0" beds="0" />
+	<house name="Unnamed House #135" houseid="135" entryx="2810" entryy="1417" entryz="7" rent="0" townid="5" size="64" clientid="0" beds="0" />
+	<house name="Unnamed House #136" houseid="136" entryx="2831" entryy="1422" entryz="7" rent="0" townid="5" size="139" clientid="0" beds="0" />
+	<house name="Unnamed House #137" houseid="137" entryx="2853" entryy="1412" entryz="7" rent="0" townid="5" size="84" clientid="0" beds="0" />
+	<house name="Unnamed House #138" houseid="138" entryx="2855" entryy="1397" entryz="7" rent="0" townid="5" size="22" clientid="0" beds="0" />
+	<house name="Unnamed House #139" houseid="139" entryx="2848" entryy="1401" entryz="7" rent="0" townid="5" size="38" clientid="0" beds="0" />
+	<house name="Unnamed House #140" houseid="140" entryx="2844" entryy="1388" entryz="7" rent="0" townid="5" size="20" clientid="0" beds="0" />
+	<house name="Unnamed House #141" houseid="141" entryx="2776" entryy="1390" entryz="7" rent="0" townid="5" size="109" clientid="0" beds="0" />
+	<house name="Unnamed House #143" houseid="143" entryx="2827" entryy="1373" entryz="7" rent="0" townid="5" size="75" clientid="0" beds="0" />
+	<house name="Unnamed House #144" houseid="144" entryx="2813" entryy="1374" entryz="7" rent="0" townid="5" size="49" clientid="0" beds="0" />
+	<house name="Unnamed House #145" houseid="145" entryx="2837" entryy="1373" entryz="7" rent="0" townid="5" size="36" clientid="0" beds="0" />
+	<house name="Unnamed House #146" houseid="146" entryx="2809" entryy="1369" entryz="7" rent="0" townid="5" size="242" clientid="0" beds="0" />
+	<house name="Unnamed House #147" houseid="147" entryx="2795" entryy="1365" entryz="7" rent="0" townid="5" size="89" clientid="0" beds="0" />
+	<house name="Unnamed House #148" houseid="148" entryx="2790" entryy="1355" entryz="7" rent="0" townid="5" size="112" clientid="0" beds="0" />
+	<house name="Unnamed House #149" houseid="149" entryx="2796" entryy="1353" entryz="7" rent="0" townid="5" size="42" clientid="0" beds="0" />
+	<house name="Unnamed House #150" houseid="150" entryx="2788" entryy="1345" entryz="7" rent="0" townid="5" size="147" clientid="0" beds="0" />
+	<house name="Unnamed House #151" houseid="151" entryx="2798" entryy="1332" entryz="7" rent="0" townid="5" size="1326" clientid="0" beds="0" />
+	<house name="Unnamed House #152" houseid="152" entryx="2791" entryy="1323" entryz="7" rent="0" townid="5" size="61" clientid="0" beds="0" />
+	<house name="Unnamed House #153" houseid="153" entryx="2780" entryy="1334" entryz="7" rent="0" townid="5" size="47" clientid="0" beds="0" />
+	<house name="Unnamed House #154" houseid="154" entryx="2771" entryy="1329" entryz="7" rent="0" townid="5" size="81" clientid="0" beds="0" />
+	<house name="Unnamed House #155" houseid="155" entryx="2825" entryy="1304" entryz="7" rent="0" townid="5" size="218" clientid="0" beds="0" />
+	<house name="Unnamed House #156" houseid="156" entryx="2782" entryy="1320" entryz="7" rent="0" townid="5" size="370" clientid="0" beds="0" />
+	<house name="Unnamed House #157" houseid="157" entryx="2744" entryy="1269" entryz="7" rent="0" townid="5" size="220" clientid="0" beds="0" />
+	<house name="Unnamed House #158" houseid="158" entryx="2771" entryy="1279" entryz="7" rent="0" townid="5" size="140" clientid="0" beds="0" />
+	<house name="Unnamed House #159" houseid="159" entryx="2795" entryy="1288" entryz="7" rent="0" townid="5" size="153" clientid="0" beds="0" />
+	<house name="Unnamed House #160" houseid="160" entryx="2797" entryy="1296" entryz="7" rent="0" townid="5" size="41" clientid="0" beds="0" />
+	<house name="Unnamed House #161" houseid="161" entryx="2797" entryy="1288" entryz="7" rent="0" townid="5" size="46" clientid="0" beds="0" />
+	<house name="Unnamed House #162" houseid="162" entryx="2822" entryy="1302" entryz="7" rent="0" townid="5" size="58" clientid="0" beds="0" />
+	<house name="Unnamed House #163" houseid="163" entryx="2822" entryy="1290" entryz="7" rent="0" townid="5" size="98" clientid="0" beds="0" />
+	<house name="Unnamed House #164" houseid="164" entryx="2831" entryy="1302" entryz="7" rent="0" townid="5" size="284" clientid="0" beds="0" />
+	<house name="Unnamed House #165" houseid="165" entryx="2824" entryy="1287" entryz="7" rent="0" townid="5" size="61" clientid="0" beds="0" />
+	<house name="Unnamed House #166" houseid="166" entryx="2768" entryy="1272" entryz="7" rent="0" townid="5" size="165" clientid="0" beds="0" />
+	<house name="Unnamed House #167" houseid="167" entryx="2783" entryy="1265" entryz="7" rent="0" townid="5" size="167" clientid="0" beds="0" />
+	<house name="Unnamed House #168" houseid="168" entryx="2837" entryy="1274" entryz="7" rent="0" townid="5" size="58" clientid="0" beds="0" />
+	<house name="Unnamed House #169" houseid="169" entryx="2842" entryy="1261" entryz="7" rent="0" townid="5" size="38" clientid="0" beds="0" />
+	<house name="Unnamed House #170" houseid="170" entryx="2851" entryy="1263" entryz="7" rent="0" townid="5" size="64" clientid="0" beds="0" />
+	<house name="Unnamed House #171" houseid="171" entryx="2854" entryy="1259" entryz="7" rent="0" townid="5" size="54" clientid="0" beds="0" />
+	<house name="Unnamed House #172" houseid="172" entryx="2848" entryy="1257" entryz="7" rent="0" townid="5" size="79" clientid="0" beds="0" />
+	<house name="Unnamed House #173" houseid="173" entryx="2853" entryy="1239" entryz="7" rent="0" townid="5" size="105" clientid="0" beds="0" />
+	<house name="Unnamed House #174" houseid="174" entryx="2848" entryy="1242" entryz="7" rent="0" townid="5" size="70" clientid="0" beds="0" />
+	<house name="Unnamed House #175" houseid="175" entryx="2835" entryy="1229" entryz="7" rent="0" townid="5" size="246" clientid="0" beds="0" />
+	<house name="Unnamed House #176" houseid="176" entryx="2748" entryy="1259" entryz="6" rent="0" townid="5" size="81" clientid="0" beds="0" />
+	<house name="Unnamed House #177" houseid="177" entryx="2774" entryy="1259" entryz="7" rent="0" townid="5" size="440" clientid="0" beds="0" />
+	<house name="Unnamed House #178" houseid="178" entryx="2788" entryy="1244" entryz="7" rent="0" townid="5" size="88" clientid="0" beds="0" />
+	<house name="Bringon manor" houseid="179" entryx="2812" entryy="1264" entryz="7" rent="0" townid="5" size="1850" clientid="0" beds="0" />
+	<house name="Beach House" houseid="180" entryx="2840" entryy="1464" entryz="7" rent="0" townid="5" size="288" clientid="0" beds="0" />
+	<house name="Bread Shop" houseid="181" entryx="1059" entryy="1009" entryz="7" rent="0" townid="1" size="14" clientid="0" beds="0" />
+	<house name="Enigma Square X" houseid="182" entryx="1046" entryy="997" entryz="6" rent="0" townid="1" size="104" clientid="0" beds="0" />
+	<house name="Enigma Square XIIII" houseid="184" entryx="1046" entryy="1008" entryz="6" rent="0" townid="1" size="104" clientid="0" beds="0" />
+	<house name="House on the River" houseid="185" entryx="968" entryy="1052" entryz="7" rent="0" townid="1" size="325" clientid="0" beds="0" />
+	<house name="Donation." houseid="187" entryx="982" entryy="870" entryz="10" rent="0" townid="3" size="0" clientid="0" beds="0" />
+	<house name="Faglord manor." houseid="190" entryx="1020" entryy="936" entryz="1" rent="0" townid="1" size="2139" clientid="0" beds="0" />
+	<house name="Gods Condo" houseid="191" entryx="1003" entryy="989" entryz="4" rent="0" townid="1" size="10" clientid="0" beds="0" />
+	<house name="Unnamed House #192" houseid="192" entryx="1017" entryy="1022" entryz="7" rent="0" townid="1" size="78" clientid="0" beds="0" />
+	<house name="Unnamed House #193" houseid="193" entryx="2805" entryy="1399" entryz="7" rent="0" townid="5" size="0" clientid="0" beds="0" />
+</houses>

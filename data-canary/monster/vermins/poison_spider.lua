@@ -72,10 +72,7 @@ monster.voices = {
 	chance = 10,
 }
 
-monster.loot = {
-	{ id = 3031, chance = 75000, maxCount = 4 }, -- gold coin
-	{ id = 11485, chance = 1140 }, -- poison spider shell
-}
+monster.loot = {}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -20, condition = { type = CONDITION_POISON, totalDamage = 30, interval = 4000 } },

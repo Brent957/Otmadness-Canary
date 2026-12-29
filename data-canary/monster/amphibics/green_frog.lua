@@ -76,10 +76,6 @@ monster.voices = {
 
 monster.loot = {}
 
-monster.attacks = {
-	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -25, effect = CONST_ME_DRAWBLOOD },
-}
-
 monster.defenses = {
 	defense = 5,
 	armor = 5,

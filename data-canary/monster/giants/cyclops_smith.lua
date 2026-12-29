@@ -77,22 +77,7 @@ monster.voices = {
 	{ text = "Ai humy phary ty kaynon", yell = false },
 }
 
-monster.loot = {
-	{ id = 3031, chance = 82920, maxCount = 70 }, -- gold coin
-	{ id = 3093, chance = 90 }, -- club ring
-	{ id = 3266, chance = 5450 }, -- battle axe
-	{ id = 3275, chance = 880 }, -- double axe
-	{ id = 3305, chance = 5200 }, -- battle hammer
-	{ id = 3330, chance = 2000 }, -- heavy machete
-	{ id = 3384, chance = 200 }, -- dark helmet
-	{ id = 3410, chance = 2000 }, -- plate shield
-	{ id = 3413, chance = 6190 }, -- battle shield
-	{ id = 3577, chance = 49950 }, -- meat
-	{ id = 7398, chance = 140 }, -- cyclops trophy
-	{ id = 7452, chance = 150 }, -- spiked squelcher
-	{ id = 236, chance = 390 }, -- strong health potion
-	{ id = 9657, chance = 10280 }, -- cyclops toe
-}
+monster.loot = {}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -150 },

@@ -75,9 +75,7 @@ monster.voices = {
 	{ text = "No Kisses for you!", yell = false },
 }
 
-monster.loot = {
-	{ name = "gold coin", chance = 73330, maxCount = 65 },
-}
+monster.loot = {}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -20, effect = CONST_ME_DRAWBLOOD },

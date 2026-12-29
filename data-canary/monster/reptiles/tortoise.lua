@@ -73,15 +73,7 @@ monster.voices = {
 	chance = 10,
 }
 
-monster.loot = {
-	{ id = 3031, chance = 59000, maxCount = 30 }, -- gold coin
-	{ id = 3305, chance = 730 }, -- battle hammer
-	{ id = 3410, chance = 2850 }, -- plate shield
-	{ id = 3578, chance = 4600 }, -- fish
-	{ id = 5678, chance = 770, maxCount = 2 }, -- tortoise egg
-	{ id = 5899, chance = 1300 }, -- turtle shell
-	{ id = 6131, chance = 200 }, -- tortoise shield
-}
+monster.loot = {}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -50 },

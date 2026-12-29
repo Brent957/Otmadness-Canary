@@ -3,7 +3,7 @@
 -- If you want to use the global datapack folder, put "data-otservbr-global"
 -- If "useAnyDatapackFolder" is set to true then you can choose any datapack folder for your server
 useAnyDatapackFolder = false
-dataPackDirectory = "data-otservbr-global"
+dataPackDirectory = "data-canary"
 -- Don't change this unless you know what you're doing
 coreDirectory = "data"
 generateLuaApiDocs = true
@@ -31,11 +31,11 @@ maintainModeMessage = ""
 -- NOTE: loginProtectionTime in MS
 worldType = "pvp"
 hotkeyAimbotEnabled = true
-protectionLevel = 7
-pzLocked = 60 * 1000
-removeChargesFromRunes = true
+protectionLevel = 1000
+pzLocked = 15 * 1000
+removeChargesFromRunes = false
 removeChargesFromPotions = true
-removeWeaponAmmunition = true
+removeWeaponAmmunition = false
 removeWeaponCharges = true
 removeBeginningWeaponAmmunition = true
 refundBeginningWeaponMana = false
@@ -44,9 +44,9 @@ whiteSkullTime = 15 * 60 * 1000
 stairJumpExhaustion = 2 * 1000
 experienceByKillingPlayers = false
 expFromPlayersLevelRange = 75
-dayKillsToRedSkull = 3
-weekKillsToRedSkull = 5
-monthKillsToRedSkull = 10
+dayKillsToRedSkull = 11
+weekKillsToRedSkull = 30
+monthKillsToRedSkull = 60
 redSkullDuration = 1
 blackSkullDuration = 3
 orangeSkullDuration = 7
@@ -66,7 +66,7 @@ loginProtocolPort = 7171
 gameProtocolPort = 7172
 statusProtocolPort = 7171
 maxPlayers = 0
-serverName = "OTServBR-Global"
+serverName = "OtMadness"
 serverMotd = "Welcome to the OTServBR-Global!"
 statusTimeout = 5 * 1000
 replaceKickOnLogin = true
@@ -300,7 +300,7 @@ onlyPremiumAccount = false
 -- NOTE: minTownIdToBankTransferFromMain blocks towns less than defined from receiving money transfers
 -- NOTE: enableSupportOutfit enable GODS and GMS to select support outfit (gamemaster, customer support or community manager)
 depotChest = 4
-autoLoot = false
+autoLoot = true
 autoBank = false
 toggleGoldPouchAllowAnything = false
 toggleGoldPouchQuickLootOnly = false
@@ -314,7 +314,7 @@ randomMonsterSpawn = false
 lootPouchMaxLimit = 2000
 quickLootMaxCorpses = 30
 storeInboxMaxLimit = 2000
-enablePlayerPutItemInAmmoSlot = false
+enablePlayerPutItemInAmmoSlot = true
 startStreakLevel = 0
 showLootsInBestiary = false
 minTownIdToBankTransferFromMain = 4
@@ -374,7 +374,7 @@ freeQuestStage = 1
 -- NOTE: Leave deathLosePercent as -1 if you want to use the default
 -- death penalty formula. For the old formula, set it to 10. For
 -- no skill/experience loss, set it to 0.
-deathLosePercent = -1
+deathLosePercent = 0
 leavePartyOnDeath = false
 
 -- Houses
@@ -391,7 +391,7 @@ Setting this to false may pose risks; if a house is abandoned and contains a lar
 toggleCyclopediaHouseAuction = true
 daysToCloseBid = 7
 housePriceRentMultiplier = 0.0
-housePriceEachSQM = 1000
+housePriceEachSQM = 10000
 houseRentPeriod = "monthly"
 houseRentRate = 1.0
 houseOwnedByAccount = false
@@ -419,7 +419,7 @@ pushWhenAttacking = false
 -- Note: If a map with the same name already exists in the world folder, the map will not be downloaded, even if toggleDownloadMap is set to true.
 toggleDownloadMap = true
 mapDownloadUrl = "https://github.com/opentibiabr/canary/releases/download/v3.6.1/otservbr.otbm"
-mapName = "otservbr"
+mapName = "otmadnessreborn"
 mapAuthor = "OpenTibiaBR"
 
 -- Party List limitations
@@ -470,7 +470,7 @@ resetSessionsOnStartup = false
 -- NOTE: disableLegacyRaids: set to true to disable legacy XML raids
 allowChangeOutfit = true
 toggleMountInProtectionZone = false
-freePremium = false
+freePremium = true
 kickIdlePlayerAfterMinutes = 15
 maxMessageBuffer = 4
 toggleLearnSpells = true
@@ -478,7 +478,7 @@ emoteSpells = false
 allowWalkthrough = true
 coinPacketSize = 25
 coinImagesURL = "http://127.0.0.1/images/store/"
-classicAttackSpeed = false
+classicAttackSpeed = true
 showScriptsLogInConsole = false
 luaStartupLoadTelemetry = false
 luaScriptBytecodeCache = true
@@ -536,16 +536,16 @@ globalServerSaveTime = "06:00:00"
 sortLootByChance = false
 
 -- Rates
--- NOTE: rateExp, rateSkill and rateMagic is used when 'rateUseStages = false' - or a fallback only
+-- NOTE: rateExp, rateSkill and rateMagic is used when 'rateUseStages = true' - or a fallback only
 -- To configure rates see file data/stages.lua
 -- lowLevelBonusExp works up to level 50
 rateUseStages = false
 lowLevelBonusExp = 50
-rateExp = 1
-rateSkill = 1
+rateExp = 15000
+rateSkill = 85
 rateLoot = 1
 rateMagic = 1
-rateSpawn = 1
+rateSpawn = 10
 
 -- Killing in the name of Quest
 rateKillingInTheNameOfPoints = 1

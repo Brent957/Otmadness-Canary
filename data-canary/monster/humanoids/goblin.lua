@@ -78,20 +78,7 @@ monster.voices = {
 	{ text = "Me green, me mean!", yell = false },
 }
 
-monster.loot = {
-	{ id = 1781, chance = 15290, maxCount = 3 }, -- small stone
-	{ id = 3031, chance = 50320, maxCount = 9 }, -- gold coin
-	{ id = 3115, chance = 1130 }, -- bone
-	{ id = 3120, chance = 1000 }, -- mouldy cheese
-	{ id = 3267, chance = 1800 }, -- dagger
-	{ id = 3294, chance = 8870 }, -- short sword
-	{ id = 3337, chance = 4900 }, -- bone club
-	{ id = 3355, chance = 1940 }, -- leather helmet
-	{ id = 3361, chance = 2510 }, -- leather armor
-	{ id = 3462, chance = 9700 }, -- small axe
-	{ id = 3578, chance = 12750 }, -- fish
-	{ id = 11539, chance = 910 }, -- goblin ear
-}
+monster.loot = {}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -10 },

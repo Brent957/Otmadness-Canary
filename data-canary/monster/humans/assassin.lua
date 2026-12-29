@@ -77,21 +77,7 @@ monster.voices = {
 	{ text = "You are on my deathlist!", yell = false },
 }
 
-monster.loot = {
-	{ id = 2920, chance = 29980, maxCount = 2 }, -- torch
-	{ id = 3028, chance = 220 }, -- small diamond
-	{ id = 3031, chance = 83210, maxCount = 50 }, -- gold coin
-	{ id = 3031, chance = 7250, maxCount = 14 }, -- gold coin
-	{ id = 3291, chance = 9500 }, -- knife
-	{ id = 3292, chance = 4000 }, -- combat knife
-	{ id = 3351, chance = 3230 }, -- steel helmet
-	{ id = 3409, chance = 970 }, -- steel shield
-	{ id = 3410, chance = 1900 }, -- plate shield
-	{ id = 3413, chance = 1600 }, -- battle shield
-	{ id = 3404, chance = 480 }, -- leopard armor
-	{ id = 3405, chance = 230 }, -- horseman helmet
-	{ id = 7366, chance = 4200, maxCount = 7 }, -- viper star
-}
+monster.loot = {}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -120 },

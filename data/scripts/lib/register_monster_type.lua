@@ -17,8 +17,9 @@ end
 registerMonsterType.name = function(mtype, mask)
 	if mask.name then
 		mtype:name(mask.name)
-		-- Try register hazard monsters
+		-- Try register hazard monsters & OtMadness equipment damage boost
 		mtype.onSpawn = function(monster, spawnPosition)
+			monster:registerEvent("OtMadnessEquipmentHealthBoost")
 			HazardMonster.onSpawn(monster, spawnPosition)
 		end
 	end
@@ -199,6 +200,7 @@ registerMonsterType.flags = function(mtype, mask)
 		if mask.flags.rewardBoss then
 			mtype:isRewardBoss(mask.flags.rewardBoss)
 			mtype.onSpawn = function(monster, spawnPosition)
+				monster:registerEvent("OtMadnessEquipmentHealthBoost")
 				monster:setReward(true)
 			end
 		end

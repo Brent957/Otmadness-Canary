@@ -82,30 +82,7 @@ monster.voices = {
 	{ text = "FCHHHHH", yell = true },
 }
 
-monster.loot = {
-	{ id = 3028, chance = 380 }, -- small diamond
-	{ id = 3031, chance = 47500, maxCount = 70 }, -- gold coin
-	{ id = 3031, chance = 37500, maxCount = 45 }, -- gold coin
-	{ id = 3061, chance = 120 }, -- life crystal
-	{ id = 3071, chance = 1005 }, -- wand of inferno
-	{ id = 3275, chance = 960 }, -- double axe
-	{ id = 3285, chance = 4000 }, -- longsword
-	{ id = 3297, chance = 420 }, -- serpent sword
-	{ id = 3301, chance = 1950 }, -- broadsword
-	{ id = 3322, chance = 560 }, -- dragon hammer
-	{ id = 3349, chance = 10000 }, -- crossbow
-	{ id = 3351, chance = 3000 }, -- steel helmet
-	{ id = 3409, chance = 15000 }, -- steel shield
-	{ id = 3416, chance = 320 }, -- dragon shield
-	{ id = 3449, chance = 8060, maxCount = 10 }, -- burst arrow
-	{ id = 3557, chance = 2000 }, -- plate legs
-	{ id = 3583, chance = 65500, maxCount = 3 }, -- dragon ham
-	{ id = 5877, chance = 1005 }, -- green dragon leather
-	{ id = 5920, chance = 1000 }, -- green dragon scale
-	{ id = 7430, chance = 110 }, -- dragonbone staff
-	{ id = 236, chance = 1000 }, -- strong health potion
-	{ id = 11457, chance = 9740 }, -- dragon's tail
-}
+monster.loot = {}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -120 },

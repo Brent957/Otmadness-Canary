@@ -80,28 +80,7 @@ monster.voices = {
 	{ text = "I'm taking you down with me!", yell = false },
 }
 
-monster.loot = {
-	{ id = 3031, chance = 60000, maxCount = 100 }, -- gold coin
-	{ id = 3031, chance = 60000, maxCount = 100 }, -- gold coin
-	{ id = 3031, chance = 60000, maxCount = 36 }, -- gold coin
-	{ id = 3282, chance = 10000 }, -- morning star
-	{ id = 3369, chance = 1886 }, -- warrior helmet
-	{ id = 3371, chance = 3030 }, -- knight legs
-	{ id = 3724, chance = 7692, maxCount = 2 }, -- red mushroom
-	{ id = 6499, chance = 9090 }, -- demonic essence
-	{ id = 7368, chance = 9090, maxCount = 2 }, -- assassin star
-	{ id = 7421, chance = 103 }, -- onyx flail
-	{ id = 7439, chance = 934 }, -- berserk potion
-	{ id = 7452, chance = 970 }, -- spiked squelcher
-	{ id = 239, chance = 40333 }, -- great health potion
-	{ id = 7643, chance = 9090 }, -- ultimate health potion
-	{ id = 8895, chance = 3125 }, -- rusted armor
-	{ id = 8896, chance = 3125 }, -- slightly rusted armor
-	{ id = 9034, chance = 140 }, -- dracoyle statue
-	{ id = 9056, chance = 151 }, -- black skull
-	{ id = 9057, chance = 5882, maxCount = 3 }, -- small topaz
-	{ id = 10304, chance = 20000 }, -- hellspawn tail
-}
+monster.loot = {}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -352 },

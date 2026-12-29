@@ -21,17 +21,7 @@ function playerLoginGlobal.onLogin(player)
 	end
 	player:sendTextMessage(MESSAGE_LOGIN, loginStr)
 
-	-- Promotion
-	local vocation = player:getVocation()
-	local promotion = vocation:getPromotion()
-	if player:isPremium() then
-		local hasPromotion = player:kv():get("promoted")
-		if not player:isPromoted() and hasPromotion then
-			player:setVocation(promotion)
-		end
-	elseif player:isPromoted() then
-		player:setVocation(vocation:getDemotion())
-	end
+	-- Promotion (managed by OtMadness multi-tier promotion system; skip single-tier demotion)
 
 	-- Boosted
 	player:sendTextMessage(MESSAGE_BOOSTED_CREATURE, string.format("Today's boosted creature: %s.", Game.getBoostedCreature()))
@@ -83,7 +73,7 @@ function playerLoginGlobal.onLogin(player)
 		end
 	end
 
-	-- Send Client Exp Display
+	-- Send Client Exp Display (clamped to uint16_t max for high OtMadness exp stages)
 	if configManager.getBoolean(configKeys.XP_DISPLAY_MODE) then
 		local baseRate = player:getFinalBaseRateExperience() * 100
 		if configManager.getBoolean(configKeys.VIP_SYSTEM_ENABLED) then
@@ -95,7 +85,7 @@ function playerLoginGlobal.onLogin(player)
 			end
 		end
 
-		player:setBaseXpGain(baseRate)
+		player:setBaseXpGain(math.min(65535, math.max(0, math.floor(baseRate))))
 	end
 
 	player:setStaminaXpBoost(player:getFinalBonusStamina() * 100)

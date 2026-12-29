@@ -7,7 +7,7 @@ end
 spell:name("Lightest Magic Missile")
 spell:words("adori dis min vis")
 spell:group("support")
-spell:vocation("none")
+spell:vocation("gangster;true", "demi-god;false", "gangsta;false", "sissy;true", "admin;false", "voc that no longer exists;false")
 spell:cooldown(2 * 1000)
 spell:groupCooldown(2 * 1000)
 spell:level(1)

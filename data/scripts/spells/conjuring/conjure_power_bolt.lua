@@ -7,7 +7,7 @@ end
 spell:name("Conjure Power Bolt")
 spell:words("exevo con vis")
 spell:group("support")
-spell:vocation("royal paladin;true")
+spell:vocation("paladin;true", "royal paladin;false", "archer;false", "sharp shooter;false", "mercenary;false", "gangster;true", "demi-god;false", "gangsta;false", "sissy;true", "admin;false", "voc that no longer exists;false")
 spell:id(95)
 spell:cooldown(2 * 1000)
 spell:groupCooldown(2 * 1000)

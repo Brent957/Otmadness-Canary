@@ -74,9 +74,7 @@ monster.voices = {
 	{ text = "Flap!Flap!", yell = false },
 }
 
-monster.loot = {
-	{ id = 5894, chance = 1220 }, -- bat wing
-}
+monster.loot = {}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -8 },

@@ -32,16 +32,26 @@ local function handleItemDescription(inspectedThing, lookDistance, player)
 			return "You see rush wood."
 		end
 	end
+	local result
 	if isSpecialItem(inspectedThing.itemid) then
 		local itemCharges = inspectedThing:getCharges()
 		if itemCharges > 0 then
-			return string.format("You see %s\nIt has %d refillings left.", descriptionText, itemCharges)
+			result = string.format("You see %s\nIt has %d refillings left.", descriptionText, itemCharges)
+		else
+			result = descriptionText
 		end
 	else
-		return "You see " .. descriptionText
+		result = "You see " .. descriptionText
 	end
 
-	return descriptionText
+	if OtMadness and OtMadness.formatItemLook then
+		local extra = OtMadness.formatItemLook(inspectedThing)
+		if extra and extra ~= "" then
+			result = result .. extra
+		end
+	end
+
+	return result
 end
 
 local function handleCreatureDescription(inspectedThing, lookDistance)

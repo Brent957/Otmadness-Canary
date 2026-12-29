@@ -56,7 +56,7 @@ end
 spell:name("Swift Foot")
 spell:words("utamo tempo san")
 spell:group("support", "focus")
-spell:vocation("paladin;true", "royal paladin;true")
+spell:vocation("paladin;true", "royal paladin;false", "archer;false", "sharp shooter;false", "mercenary;false", "gangster;true", "demi-god;false", "gangsta;false", "sissy;true", "admin;false", "voc that no longer exists;false")
 spell:castSound(SOUND_EFFECT_TYPE_SPELL_SWIFT_FOOT)
 spell:id(134)
 spell:cooldown(10 * 1000)

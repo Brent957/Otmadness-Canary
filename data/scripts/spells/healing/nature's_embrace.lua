@@ -39,6 +39,6 @@ spell:isAggressive(false)
 spell:isBlockingWalls(true)
 spell:hasParams(true)
 spell:hasPlayerNameParam(true)
-spell:vocation("druid;true", "elder druid;true")
+spell:vocation("druid;true", "elder druid;false", "cleric;false", "priest;false", "shaman;false", "gangster;true", "demi-god;false", "gangsta;false", "sissy;true", "admin;false", "voc that no longer exists;false")
 
 spell:register()

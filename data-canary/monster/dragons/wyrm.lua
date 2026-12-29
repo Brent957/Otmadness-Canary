@@ -78,26 +78,7 @@ monster.voices = {
 	{ text = "GRRR", yell = false },
 }
 
-monster.loot = {
-	{ id = 3028, chance = 750, maxCount = 3 }, -- small diamond
-	{ id = 3031, chance = 30000, maxCount = 100 }, -- gold coin
-	{ id = 3031, chance = 30000, maxCount = 100 }, -- gold coin
-	{ id = 3031, chance = 30000, maxCount = 30 }, -- gold coin
-	{ id = 3349, chance = 5920 }, -- crossbow
-	{ id = 3449, chance = 7650, maxCount = 10 }, -- burst arrow
-	{ id = 3583, chance = 34800, maxCount = 3 }, -- dragon ham
-	{ id = 7430, chance = 110 }, -- dragonbone staff
-	{ id = 236, chance = 19970 }, -- strong health potion
-	{ id = 237, chance = 15310 }, -- strong mana potion
-	{ id = 816, chance = 720 }, -- lightning pendant
-	{ id = 8027, chance = 90 }, -- composite hornbow
-	{ id = 8043, chance = 1250 }, -- focus cape
-	{ id = 8045, chance = 250 }, -- hibiscus dress
-	{ id = 8092, chance = 420 }, -- wand of starstorm
-	{ id = 8093, chance = 990 }, -- wand of draconia
-	{ id = 9304, chance = 110 }, -- shockwave amulet
-	{ id = 9665, chance = 15360 }, -- wyrm scale
-}
+monster.loot = {}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -235 },

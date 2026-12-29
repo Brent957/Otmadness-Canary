@@ -74,12 +74,7 @@ monster.voices = {
 	chance = 10,
 }
 
-monster.loot = {
-	{ id = 3031, chance = 50000, maxCount = 10 }, -- gold coin
-	{ id = 3582, chance = 40000 }, -- ham
-	{ id = 3556, chance = 100 }, -- crocodile boots
-	{ id = 10279, chance = 20180 }, -- piece of crocodile leather
-}
+monster.loot = {}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -40 },

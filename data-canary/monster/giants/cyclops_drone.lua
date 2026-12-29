@@ -77,19 +77,7 @@ monster.voices = {
 	{ text = "Humy tasy! Hum hum!", yell = false },
 }
 
-monster.loot = {
-	{ id = 3031, chance = 82000, maxCount = 30 }, -- gold coin
-	{ id = 3093, chance = 90 }, -- club ring
-	{ id = 3269, chance = 680 }, -- halberd
-	{ id = 3294, chance = 8000 }, -- short sword
-	{ id = 3384, chance = 190 }, -- dark helmet
-	{ id = 3410, chance = 2000 }, -- plate shield
-	{ id = 3413, chance = 1600 }, -- battle shield
-	{ id = 3577, chance = 50430, maxCount = 2 }, -- meat
-	{ id = 7398, chance = 120 }, -- cyclops trophy
-	{ id = 236, chance = 520 }, -- strong health potion
-	{ id = 9657, chance = 6750 }, -- cyclops toe
-}
+monster.loot = {}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -105 },

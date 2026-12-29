@@ -76,12 +76,7 @@ monster.voices = {
 	{ text = "Meep!", yell = false },
 }
 
-monster.loot = {
-	{ id = 3031, chance = 85000, maxCount = 2 }, -- gold coin
-	{ id = 3598, chance = 750 }, -- cookie
-	{ id = 3607, chance = 30000 }, -- cheese
-	{ id = 3492, chance = 9700, maxCount = 2 }, -- worm
-}
+monster.loot = {}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -10 },

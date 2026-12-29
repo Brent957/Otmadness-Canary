@@ -73,10 +73,7 @@ monster.voices = {
 	{ text = "Chrk chrk!", yell = false },
 }
 
-monster.loot = {
-	{ id = 3031, chance = 33333, maxCount = 6 }, -- gold coin
-	{ id = 10456, chance = 2173 }, -- sandcrawler shell
-}
+monster.loot = {}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -3 },

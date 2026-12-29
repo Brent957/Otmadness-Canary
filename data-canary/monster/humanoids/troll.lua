@@ -78,20 +78,7 @@ monster.voices = {
 	{ text = "Hmmm, dogs", yell = false },
 }
 
-monster.loot = {
-	{ id = 3003, chance = 7950 }, -- rope
-	{ id = 3031, chance = 65300, maxCount = 12 }, -- gold coin
-	{ id = 3054, chance = 80 }, -- silver amulet
-	{ id = 3268, chance = 18000 }, -- hand axe
-	{ id = 3277, chance = 13000 }, -- spear
-	{ id = 3336, chance = 5000 }, -- studded club
-	{ id = 3355, chance = 12000 }, -- leather helmet
-	{ id = 3412, chance = 4730 }, -- wooden shield
-	{ id = 3552, chance = 10000 }, -- leather boots
-	{ id = 3577, chance = 15000 }, -- meat
-	{ id = 9689, chance = 1000 }, -- bunch of troll hair
-	{ id = 23986, chance = 1000 }, -- heavy old tome
-}
+monster.loot = {}
 
 monster.attacks = {
 	{ name = "melee", interval = 2000, chance = 100, minDamage = 0, maxDamage = -15 },
