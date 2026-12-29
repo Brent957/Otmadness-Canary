@@ -26,7 +26,6 @@ local bossRooms = {
 
 local bossRoomAdd = MoveEvent()
 bossRoomAdd:type("additem")
-bossRoomAdd:tileItem(true)
 
 function bossRoomAdd.onAddItem(moveitem, tileitem, position)
 	local cfg = bossRooms[tileitem:getActionId()]
@@ -80,7 +79,6 @@ roomExitStep:register()
 
 local corpseClean = MoveEvent()
 corpseClean:type("additem")
-corpseClean:tileItem(true)
 
 function corpseClean.onAddItem(moveitem, tileitem, position)
 	if moveitem:getId() ~= WALL_BOULDER_ID then

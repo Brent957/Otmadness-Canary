@@ -94,7 +94,6 @@ iceStepIn:register()
 -- ---------------------------------------------------------------------------
 local icePromo3Add = MoveEvent()
 icePromo3Add:type("additem")
-icePromo3Add:tileItem(true)
 
 function icePromo3Add.onAddItem(moveitem, tileitem, position)
 	if moveitem:getId() == ICE_BOSS_CORPSE_ID then
@@ -115,7 +114,6 @@ icePromo3Add:register()
 
 local iceCorpseClean = MoveEvent()
 iceCorpseClean:type("additem")
-iceCorpseClean:tileItem(true)
 
 function iceCorpseClean.onAddItem(moveitem, tileitem, position)
 	if moveitem:getId() ~= ICE_BOSS_WALL_ID then
@@ -154,7 +152,6 @@ end
 
 local archIceClean = MoveEvent()
 archIceClean:type("additem")
-archIceClean:tileItem(true)
 
 function archIceClean.onAddItem(moveitem, tileitem, position)
 	if moveitem:getId() ~= ARCHICE_WALL_ID then

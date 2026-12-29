@@ -24,7 +24,6 @@ local setting = {
 	3286, -- mace
 	3288, -- magic sword
 	3289, -- staff
-	3290, -- silver dagger
 	3291, -- knife
 	3292, -- combat knife
 	3294, -- short sword
@@ -116,7 +115,6 @@ local setting = {
 	7424, -- lunar staff
 	7425, -- taurus mace
 	7426, -- amber staff
-	7427, -- chaos mace
 	7428, -- bonebreaker
 	7429, -- blessed sceptre
 	7430, -- dragonbone staff

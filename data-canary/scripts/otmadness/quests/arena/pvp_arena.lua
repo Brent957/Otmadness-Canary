@@ -186,7 +186,6 @@ arenaLever:register()
 -- ---------------------------------------------------------------------------
 local arenaCorpse = MoveEvent()
 arenaCorpse:type("additem")
-arenaCorpse:tileItem(true)
 
 function arenaCorpse.onAddItem(moveitem, tileitem, position)
 	local cfg = corpseByAid[tileitem:getActionId()]
@@ -230,7 +229,6 @@ arenaExit:register()
 
 local arenaCorpseClean = MoveEvent()
 arenaCorpseClean:type("additem")
-arenaCorpseClean:tileItem(true)
 
 function arenaCorpseClean.onAddItem(moveitem, tileitem, position)
 	if moveitem:getId() ~= ARENA_WALL_ID then

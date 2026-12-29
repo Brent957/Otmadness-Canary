@@ -46,7 +46,7 @@ monster.loot = {
 }
 
 monster.attacks = {
-	{ name = "outfit", interval = 1000, chance = 10, range = 7, duration = 60000, item = 7171, effect = CONST_ME_MAGIC_BLUE },
+	{ name = "outfit", interval = 1000, chance = 10, range = 7, duration = 60000, outfitItem = 7171, effect = CONST_ME_MAGIC_BLUE },
 	{ name = "melee", interval = 500, minDamage = -1900000, maxDamage = -2900000 },
 	{ name = "combat", type = COMBAT_PHYSICALDAMAGE, interval = 1000, chance = 100, minDamage = -1900000, maxDamage = -2900000, range = 7, target = true, effect = CONST_ME_POFF, shootEffect = CONST_ANI_SNOWBALL },
 	{ name = "ice wave2", interval = 3000, chance = 65, minDamage = -1900000, maxDamage = -2900000 },

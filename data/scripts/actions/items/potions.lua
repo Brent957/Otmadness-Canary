@@ -125,8 +125,10 @@ function flaskPotion.onUse(player, item, fromPosition, target, toPosition, isHot
 	return true
 end
 
-for index, value in pairs(potions) do
-	flaskPotion:id(index)
-end
+if next(potions) then
+	for index, value in pairs(potions) do
+		flaskPotion:id(index)
+	end
 
-flaskPotion:register()
+	flaskPotion:register()
+end
