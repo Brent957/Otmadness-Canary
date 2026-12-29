@@ -29,6 +29,10 @@ bool Familiars::reload() {
 }
 
 std::vector<std::shared_ptr<Familiar>> &Familiars::getFamiliars(uint16_t vocation) {
+	if (vocation > VOCATION_LAST) {
+		static std::vector<std::shared_ptr<Familiar>> emptyFamiliars;
+		return emptyFamiliars;
+	}
 	return familiars[vocation];
 }
 
@@ -80,6 +84,9 @@ bool Familiars::loadFromXml() {
 }
 
 std::shared_ptr<Familiar> Familiars::getFamiliarByLookType(uint16_t vocation, uint16_t lookType) const {
+	if (vocation > VOCATION_LAST) {
+		return nullptr;
+	}
 	if (auto it = std::ranges::find_if(familiars[vocation], [lookType](const auto &familiar_it) {
 			return familiar_it->lookType == lookType;
 		});

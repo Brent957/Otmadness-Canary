@@ -9,7 +9,10 @@ function playerLoginGlobal.onLogin(player)
 	local loginStr
 	if player:getLastLoginSaved() == 0 then
 		loginStr = "Please choose your outfit."
-		player:sendOutfitWindow()
+		local voc = player:getVocation()
+		if voc and voc:getId() <= 10 then
+			player:sendOutfitWindow()
+		end
 		local startStreakLevel = configManager.getNumber(configKeys.START_STREAK_LEVEL)
 		if startStreakLevel > 0 then
 			player:setStreakLevel(startStreakLevel)
