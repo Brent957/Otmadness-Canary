@@ -142,7 +142,7 @@ local function getPlayerDamageBoosts(player)
 	return magicPercent, physicalPercent
 end
 
-local function applyBoost(damage, combatType, origin, magicPercent, physicalPercent)
+local function applyBoostUncapped(damage, combatType, origin, magicPercent, physicalPercent)
 	if damage == 0 or combatType == COMBAT_HEALING or combatType == COMBAT_NONE then
 		return damage
 	end
@@ -167,13 +167,16 @@ local function applyBoost(damage, combatType, origin, magicPercent, physicalPerc
 	if pct == 0 then
 		return damage
 	end
-	local boosted = damage * (1 + pct / 100)
-	if boosted > 2147483647 then
+	return damage * (1 + pct / 100)
+end
+
+local function clampInt32(val)
+	if val > 2147483647 then
 		return 2147483647
-	elseif boosted < -2147483647 then
+	elseif val < -2147483647 then
 		return -2147483647
 	end
-	return boosted > 0 and math.floor(boosted) or math.ceil(boosted)
+	return val > 0 and math.floor(val) or math.ceil(val)
 end
 
 local function resolveAttackerPlayer(attacker)
@@ -193,15 +196,26 @@ end
 local healthBoost = CreatureEvent("OtMadnessEquipmentHealthBoost")
 function healthBoost.onHealthChange(creature, attacker, primaryDamage, primaryType, secondaryDamage, secondaryType, origin)
 	local player = resolveAttackerPlayer(attacker)
-	if not player or player == creature then
-		return primaryDamage, primaryType, secondaryDamage, secondaryType
+	if player and player ~= creature then
+		local magicPercent, physicalPercent = getPlayerDamageBoosts(player)
+		if magicPercent ~= 0 or physicalPercent ~= 0 then
+			primaryDamage = applyBoostUncapped(primaryDamage, primaryType, origin, magicPercent, physicalPercent)
+			secondaryDamage = applyBoostUncapped(secondaryDamage, secondaryType, origin, magicPercent, physicalPercent)
+		end
 	end
-	local magicPercent, physicalPercent = getPlayerDamageBoosts(player)
-	if magicPercent == 0 and physicalPercent == 0 then
-		return primaryDamage, primaryType, secondaryDamage, secondaryType
+
+	local sb = OtMadness and OtMadness.StackedBars
+	if sb and sb.processHealthDelta then
+		if primaryDamage ~= 0 then
+			primaryDamage = sb.processHealthDelta(creature, attacker, primaryDamage, primaryType)
+		end
+		if secondaryDamage ~= 0 then
+			secondaryDamage = sb.processHealthDelta(creature, attacker, secondaryDamage, secondaryType)
+		end
+	else
+		primaryDamage = clampInt32(primaryDamage)
+		secondaryDamage = clampInt32(secondaryDamage)
 	end
-	primaryDamage = applyBoost(primaryDamage, primaryType, origin, magicPercent, physicalPercent)
-	secondaryDamage = applyBoost(secondaryDamage, secondaryType, origin, magicPercent, physicalPercent)
 	return primaryDamage, primaryType, secondaryDamage, secondaryType
 end
 healthBoost:register()
@@ -209,15 +223,26 @@ healthBoost:register()
 local manaBoost = CreatureEvent("OtMadnessEquipmentManaBoost")
 function manaBoost.onManaChange(creature, attacker, primaryDamage, primaryType, secondaryDamage, secondaryType, origin)
 	local player = resolveAttackerPlayer(attacker)
-	if not player or player == creature then
-		return primaryDamage, primaryType, secondaryDamage, secondaryType
+	if player and player ~= creature then
+		local magicPercent, physicalPercent = getPlayerDamageBoosts(player)
+		if magicPercent ~= 0 or physicalPercent ~= 0 then
+			primaryDamage = applyBoostUncapped(primaryDamage, primaryType, origin, magicPercent, physicalPercent)
+			secondaryDamage = applyBoostUncapped(secondaryDamage, secondaryType, origin, magicPercent, physicalPercent)
+		end
 	end
-	local magicPercent, physicalPercent = getPlayerDamageBoosts(player)
-	if magicPercent == 0 and physicalPercent == 0 then
-		return primaryDamage, primaryType, secondaryDamage, secondaryType
+
+	local sb = OtMadness and OtMadness.StackedBars
+	if sb and sb.processManaDelta and creature:isPlayer() then
+		if primaryDamage ~= 0 then
+			primaryDamage = sb.processManaDelta(creature, primaryDamage, primaryType)
+		end
+		if secondaryDamage ~= 0 then
+			secondaryDamage = sb.processManaDelta(creature, secondaryDamage, secondaryType)
+		end
+	else
+		primaryDamage = clampInt32(primaryDamage)
+		secondaryDamage = clampInt32(secondaryDamage)
 	end
-	primaryDamage = applyBoost(primaryDamage, primaryType, origin, magicPercent, physicalPercent)
-	secondaryDamage = applyBoost(secondaryDamage, secondaryType, origin, magicPercent, physicalPercent)
 	return primaryDamage, primaryType, secondaryDamage, secondaryType
 end
 manaBoost:register()

@@ -23,10 +23,17 @@ for idx, def in ipairs(MANARUNES) do
 
 	function rune.onCastSpell(creature, variant, isHotkey)
 		local target = Creature(variant:getNumber()) or creature
-		if target and target:isPlayer() then
-			target:addMana(manaGain)
-		elseif creature:isPlayer() then
-			creature:addMana(manaGain)
+		local recipient = (target and target:isPlayer()) and target or (creature:isPlayer() and creature or nil)
+		if recipient then
+			local sb = OtMadness and OtMadness.StackedBars
+			if sb and sb.processManaDelta then
+				local engineDelta, handled = sb.processManaDelta(recipient, manaGain, COMBAT_HEALING)
+				if not handled and engineDelta ~= 0 then
+					recipient:addMana(engineDelta)
+				end
+			else
+				recipient:addMana(manaGain)
+			end
 		end
 		return combat:execute(creature, variant)
 	end
