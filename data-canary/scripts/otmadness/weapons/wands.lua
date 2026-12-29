@@ -47,7 +47,8 @@ for _, def in ipairs(WANDS) do
 	local combat = Combat()
 	combat:setParameter(COMBAT_PARAM_TYPE, def.type)
 	combat:setParameter(COMBAT_PARAM_DISTANCEEFFECT, def.dist)
-	combat:setOrigin(ORIGIN_WAND)
+	-- Canary does not define ORIGIN_WAND (nil resolves to ORIGIN_NONE, which skips onHealthChange/damage boosts)
+	combat:setOrigin(ORIGIN_SPELL)
 	if def.eff then
 		combat:setParameter(COMBAT_PARAM_EFFECT, def.eff)
 	end

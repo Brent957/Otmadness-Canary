@@ -18,10 +18,10 @@ All OtMadness customizations are implemented in **pure Lua RevScripts / XML / da
 - **[`data/stages.lua`](data/stages.lua):** Ported exact OtMadness experience stages (`1–1000`: `90000×`, `1001–150000`: `70000×`, `150001–777777`: `60000×`, `777778+`: `1×`), `85×` skills, `1×` magic.
 
 ## 2. Core Canary Hooks (Minimal Shared-Data Edits)
-- **[`data/XML/vocations.xml`](data/XML/vocations.xml):** All **27 OtMadness vocations** (`0–20`, `50–52`, `55`, `60`, `61`) with Canary millisecond regen ticks (`gainhpticks`/`gainmanaticks`/`gainsoulticks`), `gaincap="0"` (paired with `data-canary/scripts/otmadness/systems/cap/fixed_capacity.lua` locking every character to a fixed **100,000 oz** capacity), `clientid`/`baseid` mappings, `mitigation`, `pvp`, and `avatarlooktype`.
+- **[`data/XML/vocations.xml`](data/XML/vocations.xml):** All **27 OtMadness vocations** (`0–20`, `50–52`, `55`, `60`, `61`) with Canary millisecond regen ticks (`gainhpticks`/`gainmanaticks`/`gainsoulticks`), `gaincap="0"` (paired with `data-canary/scripts/otmadness/systems/cap/fixed_capacity.lua` locking every character to a fixed **100,000 oz** capacity), `clientid`/`baseid` mappings, `<mitigation multiplier="0" primaryShield="0" secondaryShield="0" />` (disabling Tibia 13+ percentage mitigation so high-defense OtMadness shields don't grant 20%–100% total immunity), `pvp`, and `avatarlooktype`.
 - **[`data/items/items.xml`](data/items/items.xml):** Merged all **324 modified/custom OtMadness items** mapped 100% from 8.60 server IDs → Canary client IDs (splitting `fromid..toid` ranges where needed, remapping `decayTo`/`transformEquipTo`/`transformDeEquipTo`, stripping vanilla vocation locks, and registering unrestricted `<attribute key="script" value="moveevent" />` (`SLOTP_WHEREEVER`) on all 96 custom passive-stat items so passive bonuses activate in necklace, shield, and arrow slots).
 - **[`data/scripts/creaturescripts/player/login.lua`](data/scripts/creaturescripts/player/login.lua):** Disabled single-tier promotion demotion check so 4-tier OtMadness vocations persist; clamped `setBaseXpGain` to `uint16_t` max (`65535`) so high OtMadness exp stages never overflow.
-- **[`data/scripts/lib/register_monster_type.lua`](data/scripts/lib/register_monster_type.lua):** Hooked `mtype.onSpawn` (regular and reward-boss monsters) to register `OtMadnessEquipmentHealthBoost` on spawned creatures.
+- **[`data/scripts/lib/register_monster_type.lua`](data/scripts/lib/register_monster_type.lua):** Registered `OtMadnessEquipmentHealthBoost` unconditionally inside `MonsterType.register` via `self:registerEvent(...)` so 100% of custom and stock monsters (spawns, raids, `/m`, bosses, summons) receive equipment damage boosts.
 - **[`data/scripts/eventcallbacks/player/on_look.lua`](data/scripts/eventcallbacks/player/on_look.lua):** Hooked `OtMadness.formatItemLook(item)` to display Magic/Physical damage boost %, Prevent-Loss status, and `Stacked: Nx.` amulet counts.
 - **[`data/libs/systems/blessing.lua`](data/libs/systems/blessing.lua):** Hooked `OtMadness.hasDeathAmuletProtection` & `OtMadness.consumeDeathAmulet` inside `Blessings.PlayerDeath` (supports AoL `3057` + custom prevent-loss amulets in necklace, ammo, right, and left slots, and preserves stacked AoL charges on death).
 - **[`data/scripts/movements/trap.lua`](data/scripts/movements/trap.lua):** Hooked `OtMadness.isLevitating(creature)` so Trap Levitate (`utani lev`) lets players walk safely over floor traps.
@@ -37,10 +37,10 @@ All OtMadness customizations are implemented in **pure Lua RevScripts / XML / da
 
 ## 4. Weapons, Spells, Runes & Monster Spells
 - **Weapons (`data-canary/scripts/otmadness/weapons/`):**
-  - `wands.lua`: 26 custom wands/staves/gangster rods (incl. 18-hit Glorita's Heart).
-  - `melee_and_distance.lua`: 72 custom melee/ranged/god/donator weapons with 6× Aries critical multiplier & Paladin `SKILL_DISTANCE` scaling.
+  - `wands.lua`: 26 custom wands/staves/gangster rods (incl. 18-hit Glorita's Heart), using `ORIGIN_SPELL` (Canary lacks `ORIGIN_WAND`, which previously resolved to `ORIGIN_NONE` and bypassed equipment boosts).
+  - `melee_and_distance.lua`: 72 custom melee/ranged/god/donator weapons with 6× Aries critical multiplier, Paladin `SKILL_DISTANCE` scaling, and Canary-native `* attackFactor` (`1.0`/`0.75`/`0.5`).
 - **Instant Spells (`data-canary/scripts/otmadness/spells/instant/`):**
-  - `classic_aries_spells.lua`: 11 Aries-formula attack & healing spells (`exori`, `exori vis`, `exevo vis lux`, `exevo gran vis lux`, `exori con`, `exori hur`, `exura`, `exura gran`, `exura vita`, `exura sio`, `exura gran mas res`).
+  - `classic_aries_spells.lua`: 11 Aries-formula attack & healing spells (`exori`, `exori vis`, `exevo vis lux`, `exevo gran vis lux`, `exori con`, `exori hur` with Canary-native `* attackFactor`, `exura`, `exura gran`, `exura vita`, `exura sio`, `exura gran mas res`).
   - `crit_attack_spells.lua`: 29 level-crit & custom `"2"`-series attack spells (`exori frigo2` range `7`, `exori flam` hooked to Ice Quest wall melting).
   - `utility_and_special.lua`: `exura san` ("Divine Healing"), `exana mort` (`*100` Knight heal), `waste100mana`..`waste50000000mana`, `moneyyyyyyy` (client ID `6526`), `eternal color`, `exevo magebomb`, `exevo uebomb`.
   - `levitate_traps.lua`: `utani lev` (Trap Levitate, learned from Scroll client ID `2815`).

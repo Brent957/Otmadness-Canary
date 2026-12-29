@@ -153,7 +153,7 @@ local function applyBoost(damage, combatType, origin, magicPercent, physicalPerc
 		elseif MAGIC_DAMAGE_TYPES[combatType] and magicPercent ~= 0 then
 			pct = magicPercent
 		end
-	elseif origin == ORIGIN_SPELL or origin == ORIGIN_WAND then
+	elseif origin == ORIGIN_SPELL then
 		if combatType == COMBAT_PHYSICALDAMAGE then
 			pct = math.max(magicPercent, physicalPercent)
 		else

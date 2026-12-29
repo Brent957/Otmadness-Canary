@@ -177,8 +177,9 @@ do
 	_G["onGetAriesExoriConValues"] = function(player, skill, attack, factor)
 		local dist = math.max(skill, player:getSkillLevel(SKILL_DISTANCE))
 		local level = player:getLevel()
-		local min = ((level / 5) + (dist * math.max(attack, 25) * 0.25) + 10) * 1.8 / factor
-		local max = ((level / 5) + (dist * math.max(attack, 25) * 0.5) + 10) * 1.8 / factor
+		local atkFactor = (factor and factor > 0) and factor or 1.0
+		local min = ((level / 5) + (dist * math.max(attack, 25) * 0.25) + 10) * 1.8 * atkFactor
+		local max = ((level / 5) + (dist * math.max(attack, 25) * 0.5) + 10) * 1.8 * atkFactor
 		return -min, -max
 	end
 	combat:setCallback(CALLBACK_PARAM_SKILLVALUE, "onGetAriesExoriConValues")
@@ -213,8 +214,9 @@ do
 
 	_G["onGetAriesExoriHurValues"] = function(player, skill, attack, factor)
 		local level = player:getLevel()
-		local min = ((level / 5) + (skill * attack * 0.25) + 10) * 1.2 / factor
-		local max = ((level / 5) + (skill * attack * 0.45) + 10) * 1.2 / factor
+		local atkFactor = (factor and factor > 0) and factor or 1.0
+		local min = ((level / 5) + (skill * attack * 0.25) + 10) * 1.2 * atkFactor
+		local max = ((level / 5) + (skill * attack * 0.45) + 10) * 1.2 * atkFactor
 		return -min, -max
 	end
 	combat:setCallback(CALLBACK_PARAM_SKILLVALUE, "onGetAriesExoriHurValues")

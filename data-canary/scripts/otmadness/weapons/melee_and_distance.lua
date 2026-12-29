@@ -22,8 +22,10 @@ local function makeWeaponValueCallback(isRanged)
 		end
 		local level = player:getLevel()
 		local mult = VOC_DAMAGE_MULT[player:getVocation():getId()] or 1.2
-		local min = ((level / 5) + (skill * attack * 0.2) + 10) * mult * CRITICAL_DAMAGE_MULT / factor
-		local max = ((level / 5) + (skill * attack * 0.3) + 10) * mult * CRITICAL_DAMAGE_MULT / factor
+		-- Canary getAttackFactor() returns 1.0 (full attack), 0.75 (balanced), 0.5 (full defense)
+		local atkFactor = (factor and factor > 0) and factor or 1.0
+		local min = ((level / 5) + (skill * attack * 0.2) + 10) * mult * CRITICAL_DAMAGE_MULT * atkFactor
+		local max = ((level / 5) + (skill * attack * 0.3) + 10) * mult * CRITICAL_DAMAGE_MULT * atkFactor
 		return -min, -max
 	end
 end
@@ -40,9 +42,10 @@ local function buildSkillCombat(combatType, origin, distEff, magicEff, cursed)
 	if magicEff then
 		combat:setParameter(COMBAT_PARAM_EFFECT, magicEff)
 	end
-	-- TFS getEvent() consumes (nils) the global after binding, so assign before each combat
-	_G["onGetOtMadnessWeaponValues"] = makeWeaponValueCallback(origin == ORIGIN_RANGED)
-	combat:setCallback(CALLBACK_PARAM_SKILLVALUE, "onGetOtMadnessWeaponValues")
+	local cbName = origin == ORIGIN_RANGED and "onGetOtMadnessRangedValues" or "onGetOtMadnessMeleeValues"
+	-- Canary getEvent() consumes (nils) the global after binding, so assign before each combat
+	_G[cbName] = makeWeaponValueCallback(origin == ORIGIN_RANGED)
+	combat:setCallback(CALLBACK_PARAM_SKILLVALUE, cbName)
 
 	if cursed then
 		local condition = Condition(CONDITION_CURSED)

@@ -11,15 +11,17 @@ setmetatable(registerMonsterType, {
 })
 
 MonsterType.register = function(self, mask)
-	return registerMonsterType(self, mask)
+	local result = registerMonsterType(self, mask)
+	-- Attach OtMadness equipment damage boost to every monster type (custom & stock)
+	self:registerEvent("OtMadnessEquipmentHealthBoost")
+	return result
 end
 
 registerMonsterType.name = function(mtype, mask)
 	if mask.name then
 		mtype:name(mask.name)
-		-- Try register hazard monsters & OtMadness equipment damage boost
+		-- Try register hazard monsters
 		mtype.onSpawn = function(monster, spawnPosition)
-			monster:registerEvent("OtMadnessEquipmentHealthBoost")
 			HazardMonster.onSpawn(monster, spawnPosition)
 		end
 	end
@@ -200,7 +202,6 @@ registerMonsterType.flags = function(mtype, mask)
 		if mask.flags.rewardBoss then
 			mtype:isRewardBoss(mask.flags.rewardBoss)
 			mtype.onSpawn = function(monster, spawnPosition)
-				monster:registerEvent("OtMadnessEquipmentHealthBoost")
 				monster:setReward(true)
 			end
 		end
