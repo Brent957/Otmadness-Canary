@@ -13,9 +13,33 @@ OtMadness.StackedBars = OtMadness.StackedBars or {}
 local SB = OtMadness.StackedBars
 local BN = OtMadness.BigNum
 
+local function readConfigBarSize(fallback)
+	local f = io.open("config.lua", "r")
+	if not f then
+		return fallback
+	end
+	local content = f:read("*a")
+	f:close()
+	if not content then
+		return fallback
+	end
+	for line in content:gmatch("[^\r\n]+") do
+		local stripped = line:gsub("%-%-.*$", "")
+		local raw = stripped:match("^%s*stackedBarSize%s*=%s*(.-)%s*$")
+		if raw and raw ~= "" then
+			raw = raw:gsub('^["\']', ''):gsub('["\']$', '')
+			local val = BN.parse(raw)
+			if val and val >= 100 then
+				return val
+			end
+		end
+	end
+	return fallback
+end
+
 SB.Config = {
 	OPCODE = 106,
-	DEFAULT_BAR_SIZE = 100000000,   -- 100M HP/Mana per DBZ bar layer
+	DEFAULT_BAR_SIZE = readConfigBarSize(10000000), -- 10M HP/Mana per DBZ bar layer (configurable via config.lua `stackedBarSize`)
 	ENGINE_SAFE_CAP = 1000000000,   -- Keep real engine HP/Mana safely <= 1B (under 2.14B int32_t cap)
 	KV_SCOPE = "otm_stacked_bars",
 	SYNC_THROTTLE_MS = 150,         -- Coalesce rapid AoE / multi-hit HUD updates to <= ~6.6/sec per player
@@ -344,8 +368,8 @@ function SB.sendTargetState(player, target, force)
 	local useBarSize = math.min(barSize, playerPool.barSize or SB.Config.DEFAULT_BAR_SIZE)
 	local bar = BN.computeBarState(hp, maxHp, useBarSize, BN.HP_BAR_COLORS)
 
-	-- Show DBZ Boss bar when target has >1 stacked bar OR >10M HP
-	if bar.totalBars <= 1 and maxHp < 10000000 then
+	-- Show DBZ Boss bar when target has >1 stacked bar OR >= DEFAULT_BAR_SIZE HP
+	if bar.totalBars <= 1 and maxHp < SB.Config.DEFAULT_BAR_SIZE then
 		if force or (lastTargetPayload[pid] and lastTargetPayload[pid] ~= TARGET_CLEAR_JSON) then
 			lastTargetPayload[pid] = TARGET_CLEAR_JSON
 			lastTargetSyncMs[pid] = nowMs()
@@ -814,9 +838,35 @@ function barSizeCmd.onSay(player, words, param)
 	local valStr = param:trim()
 	if valStr == "" then
 		local pool = loadPlayerPool(player)
-		player:sendTextMessage(MESSAGE_STATUS, "Current bar size: " .. BN.format(pool.barSize) .. ". Usage: /barsize <amount|default>")
+		player:sendTextMessage(MESSAGE_STATUS, string.format(
+			"Current bar size: %s (server default: %s). Usage: /barsize <amount|default> or /barsize global <amount>",
+			BN.format(pool.barSize), BN.format(SB.Config.DEFAULT_BAR_SIZE)
+		))
 		return true
 	end
+
+	local globalArg = valStr:match("^[Gg][Ll][Oo][Bb][Aa][Ll]%s+(.+)$")
+	if globalArg then
+		local val = BN.parse(globalArg:trim())
+		if not val or val < 100 then
+			player:sendCancelMessage("Invalid bar size (min 100). Examples: /barsize global 10M, /barsize global 50M")
+			return true
+		end
+		SB.Config.DEFAULT_BAR_SIZE = val
+		for _, p in ipairs(Game.getPlayers()) do
+			local pPool = loadPlayerPool(p)
+			local kv = p:kv():scoped(SB.Config.KV_SCOPE)
+			if not kv:get("barsize") then
+				pPool.barSize = val
+				SB.sendPlayerState(p, true)
+				local t = p:getTarget()
+				if t then SB.sendTargetState(p, t, true) end
+			end
+		end
+		player:sendTextMessage(MESSAGE_STATUS, "Updated server default DBZ bar size to " .. BN.format(val) .. " (edit `stackedBarSize` in config.lua to persist across restarts).")
+		return true
+	end
+
 	local pool = loadPlayerPool(player)
 	if valStr:lower() == "default" then
 		pool.barSize = SB.Config.DEFAULT_BAR_SIZE
@@ -829,10 +879,10 @@ function barSizeCmd.onSay(player, words, param)
 		pool.barSize = val
 	end
 	savePlayerPool(player, pool)
-	SB.sendPlayerState(player)
+	SB.sendPlayerState(player, true)
 	local target = player:getTarget()
-	if target then SB.sendTargetState(player, target) end
-	player:sendTextMessage(MESSAGE_STATUS, "Updated DBZ bar chunk size to " .. BN.format(pool.barSize) .. ".")
+	if target then SB.sendTargetState(player, target, true) end
+	player:sendTextMessage(MESSAGE_STATUS, "Updated your DBZ bar chunk size to " .. BN.format(pool.barSize) .. ".")
 	return true
 end
 barSizeCmd:separator(" ")
