@@ -18,13 +18,27 @@ SB.Config = {
 	DEFAULT_BAR_SIZE = 100000000,   -- 100M HP/Mana per DBZ bar layer
 	ENGINE_SAFE_CAP = 1000000000,   -- Keep real engine HP/Mana safely <= 1B (under 2.14B int32_t cap)
 	KV_SCOPE = "otm_stacked_bars",
-	TARGET_SYNC_MS = 250,
+	SYNC_THROTTLE_MS = 150,         -- Coalesce rapid AoE / multi-hit HUD updates to <= ~6.6/sec per player
+	POPUP_THROTTLE_MS = 150,        -- Rate-limit BigNum spectator popups per target
 }
 
 -- Runtime virtual pools for monsters (keyed by creatureId) and players (keyed by guid)
-local monsterPools = {} -- [cid] = { hp, maxHp, barSize }
-local playerPools = {}  -- [guid] = { hp, maxHp, mp, maxMp, barSize, virtualHp, virtualMp }
-local lastSyncTime = {} -- [cid] = os.mtime()
+local monsterPools = {}       -- [cid] = { hp, maxHp, barSize }
+local playerPools = {}        -- [guid] = { hp, maxHp, mp, maxMp, barSize, virtualHp, virtualMp }
+local lastSelfPayload = {}    -- [pid] = last sent JSON string (dirty-check: 0 packets when idle)
+local lastTargetPayload = {}  -- [pid] = last sent JSON string (dirty-check)
+local lastSelfSyncMs = {}     -- [pid] = systemTime()
+local lastTargetSyncMs = {}   -- [pid] = systemTime()
+local pendingSelfSync = {}    -- [pid] = true when an addEvent is already queued
+local pendingTargetSync = {}  -- [pid] = target creatureId when an addEvent is already queued
+local lastPopupMs = {}        -- [targetCid] = systemTime()
+
+local function nowMs()
+	if systemTime then
+		return systemTime()
+	end
+	return math.floor(os.clock() * 1000)
+end
 
 local function getBarSize(override)
 	return override or SB.Config.DEFAULT_BAR_SIZE
@@ -240,17 +254,18 @@ function SB.setMonsterMaxHealth(monster, newMaxHp, barSize)
 	return true
 end
 
--- Send compact HUD update to OTClient (ExtendedOpcode 106)
-function SB.sendPlayerState(player)
+-- Send compact HUD update to OTClient (ExtendedOpcode 106) with dirty-checking
+function SB.sendPlayerState(player, force)
 	if not player or player:isRemoved() or not player:isUsingOtClient() then
 		return
 	end
+	local pid = player:getId()
 	local hp, maxHp, barSize, vHp = SB.getPlayerHP(player)
 	local mp, maxMp, _, vMp = SB.getPlayerMana(player)
 	local hpBar = BN.computeBarState(hp, maxHp, barSize, BN.HP_BAR_COLORS)
 	local mpBar = BN.computeBarState(mp, maxMp, barSize, BN.MANA_BAR_COLORS)
 
-	local payload = {
+	local encoded = json.encode({
 		t = "self",
 		hp = BN.format(hp),
 		mhp = BN.format(maxHp),
@@ -269,16 +284,48 @@ function SB.sendPlayerState(player)
 		mpNext = mpBar.nextColor,
 		vmp = vMp and 1 or 0,
 		bs = BN.format(barSize),
-	}
-	player:sendExtendedOpcode(SB.Config.OPCODE, json.encode(payload))
+	})
+	if not force and lastSelfPayload[pid] == encoded then
+		return
+	end
+	lastSelfPayload[pid] = encoded
+	lastSelfSyncMs[pid] = nowMs()
+	player:sendExtendedOpcode(SB.Config.OPCODE, encoded)
 end
 
-function SB.sendTargetState(player, target)
+local function schedulePlayerSync(player)
 	if not player or player:isRemoved() or not player:isUsingOtClient() then
 		return
 	end
+	local pid = player:getId()
+	if pendingSelfSync[pid] then
+		return
+	end
+	local elapsed = nowMs() - (lastSelfSyncMs[pid] or 0)
+	local delay = elapsed >= SB.Config.SYNC_THROTTLE_MS and 0 or (SB.Config.SYNC_THROTTLE_MS - elapsed)
+	pendingSelfSync[pid] = true
+	addEvent(function(id)
+		pendingSelfSync[id] = nil
+		local p = Player(id)
+		if p then
+			SB.sendPlayerState(p)
+		end
+	end, delay, pid)
+end
+
+local TARGET_CLEAR_JSON = '{"t":"target_clear"}'
+
+function SB.sendTargetState(player, target, force)
+	if not player or player:isRemoved() or not player:isUsingOtClient() then
+		return
+	end
+	local pid = player:getId()
 	if not target or target:isRemoved() or target:getHealth() <= 0 then
-		player:sendExtendedOpcode(SB.Config.OPCODE, json.encode({ t = "target_clear" }))
+		if force or (lastTargetPayload[pid] and lastTargetPayload[pid] ~= TARGET_CLEAR_JSON) then
+			lastTargetPayload[pid] = TARGET_CLEAR_JSON
+			lastTargetSyncMs[pid] = nowMs()
+			player:sendExtendedOpcode(SB.Config.OPCODE, TARGET_CLEAR_JSON)
+		end
 		return
 	end
 
@@ -295,11 +342,15 @@ function SB.sendTargetState(player, target)
 
 	-- Show DBZ Boss bar when target has >1 stacked bar OR >10M HP
 	if bar.totalBars <= 1 and maxHp < 10000000 then
-		player:sendExtendedOpcode(SB.Config.OPCODE, json.encode({ t = "target_clear" }))
+		if force or (lastTargetPayload[pid] and lastTargetPayload[pid] ~= TARGET_CLEAR_JSON) then
+			lastTargetPayload[pid] = TARGET_CLEAR_JSON
+			lastTargetSyncMs[pid] = nowMs()
+			player:sendExtendedOpcode(SB.Config.OPCODE, TARGET_CLEAR_JSON)
+		end
 		return
 	end
 
-	local payload = {
+	local encoded = json.encode({
 		t = "target",
 		id = target:getId(),
 		name = target:getName(),
@@ -310,8 +361,37 @@ function SB.sendTargetState(player, target)
 		pct = math.floor(bar.pct + 0.5),
 		col = bar.color,
 		next = bar.nextColor,
-	}
-	player:sendExtendedOpcode(SB.Config.OPCODE, json.encode(payload))
+	})
+	if not force and lastTargetPayload[pid] == encoded then
+		return
+	end
+	lastTargetPayload[pid] = encoded
+	lastTargetSyncMs[pid] = nowMs()
+	player:sendExtendedOpcode(SB.Config.OPCODE, encoded)
+end
+
+local function scheduleTargetSync(player, target)
+	if not player or player:isRemoved() or not player:isUsingOtClient() then
+		return
+	end
+	local pid = player:getId()
+	local tid = target and target:getId() or 0
+	if pendingTargetSync[pid] then
+		pendingTargetSync[pid] = tid
+		return
+	end
+	local elapsed = nowMs() - (lastTargetSyncMs[pid] or 0)
+	local delay = elapsed >= SB.Config.SYNC_THROTTLE_MS and 0 or (SB.Config.SYNC_THROTTLE_MS - elapsed)
+	pendingTargetSync[pid] = tid
+	addEvent(function(pId)
+		local targetId = pendingTargetSync[pId]
+		pendingTargetSync[pId] = nil
+		local p = Player(pId)
+		if p then
+			local t = (targetId and targetId > 0) and Creature(targetId) or nil
+			SB.sendTargetState(p, t)
+		end
+	end, delay, pid)
 end
 
 local COMBAT_TEXT_COLORS = {
@@ -331,6 +411,13 @@ function SB.sendDamagePopup(target, amount, combatType)
 	if not target or target:isRemoved() or amount == 0 then
 		return
 	end
+	local tid = target:getId()
+	local now = nowMs()
+	if (now - (lastPopupMs[tid] or 0)) < SB.Config.POPUP_THROTTLE_MS then
+		return
+	end
+	lastPopupMs[tid] = now
+
 	local pos = target:getPosition()
 	local prefix = (combatType == COMBAT_HEALING or amount > 0) and "+" or "-"
 	local text = prefix .. BN.format(math.abs(amount))
@@ -355,9 +442,10 @@ end
 -- Called by damage_boosts.lua (or any custom combat script) with UNCAPPED Lua double damage.
 -- Returns (engineDamageToApply, handledVirtual):
 --   * If target has a virtual pool OR abs(rawDamage) > int32_t max, applies full BigNum damage
---     to the virtual pool, syncs DBZ bars, pops up formatted text, and returns either 0 (alive)
---     or lethal engine damage (-creature:getHealth()) if virtual HP hit 0.
---   * Otherwise returns clamped int32_t damage and triggers HUD/boss bar refresh.
+--     to the virtual pool, syncs DBZ bars (throttled + dirty-checked), pops up formatted text
+--     for >2.14B/virtual hits, and passes lethal engine damage when virtual HP hits 0.
+--   * On non-lethal virtual boss hits, lets -1 engine damage tick through (when HP > 2) so
+--     Canary's C++ damageMap still tracks multi-player shared EXP & boss loot credit.
 function SB.processHealthDelta(creature, attacker, rawDelta, combatType)
 	if not creature or rawDelta == 0 then
 		return 0, false
@@ -374,24 +462,22 @@ function SB.processHealthDelta(creature, attacker, rawDelta, combatType)
 			if pool.hp <= 0 then
 				pool.hp = 0
 				savePlayerPool(creature, pool)
-				SB.sendPlayerState(creature)
-				SB.sendDamagePopup(creature, delta, combatType)
+				SB.sendPlayerState(creature, true)
+				if math.abs(delta) > 2147483647 then
+					SB.sendDamagePopup(creature, delta, combatType)
+				end
 				return -creature:getHealth(), true
 			end
 			syncEngineHealth(creature, pool.hp, pool.maxHp, pool.barSize)
-			SB.sendPlayerState(creature)
-			if math.abs(delta) >= 1000000 then
+			schedulePlayerSync(creature)
+			if math.abs(delta) > 2147483647 then
 				SB.sendDamagePopup(creature, delta, combatType)
 			end
 			return 0, true
 		end
 
-		-- Regular engine HP player: schedule lightweight HUD refresh after damage lands
-		local pid = creature:getId()
-		addEvent(function(id)
-			local p = Player(id)
-			if p then SB.sendPlayerState(p) end
-		end, 0, pid)
+		-- Regular engine HP player: coalesced HUD refresh after damage lands
+		schedulePlayerSync(creature)
 		if math.abs(delta) > 2147483647 then
 			SB.sendDamagePopup(creature, delta, combatType)
 			return isHealing and 2147483647 or -2147483647, false
@@ -407,31 +493,34 @@ function SB.processHealthDelta(creature, attacker, rawDelta, combatType)
 
 		if pool then
 			pool.hp = math.max(0, math.min(pool.maxHp, pool.hp + delta))
-			if math.abs(delta) >= 1000000 then
+			if math.abs(delta) > 2147483647 then
 				SB.sendDamagePopup(creature, delta, combatType)
 			end
 			if pool.hp <= 0 then
 				monsterPools[cid] = nil
+				lastPopupMs[cid] = nil
 				if attackerPlayer then
-					SB.sendTargetState(attackerPlayer, nil)
+					SB.sendTargetState(attackerPlayer, nil, true)
 				end
 				return -creature:getHealth(), true
 			end
 			syncEngineHealth(creature, pool.hp, pool.maxHp, pool.barSize)
 			if attackerPlayer then
-				SB.sendTargetState(attackerPlayer, creature)
+				scheduleTargetSync(attackerPlayer, creature)
+			end
+			-- Pass -1 engine damage when safe so Canary's C++ damageMap credits all attackers for EXP/loot
+			if not isHealing and creature:getHealth() > 2 then
+				return -1, true
 			end
 			return 0, true
 		end
 
-		-- Regular engine HP monster: still update DBZ Boss Bar for attacker (e.g., Archmage 2B = x20 bars!)
+		-- Regular engine HP monster: coalesced DBZ Boss Bar update (only if attacker is targeting this creature)
 		if attackerPlayer then
-			local aid = attackerPlayer:getId()
-			addEvent(function(pId, mId)
-				local p = Player(pId)
-				local m = Monster(mId)
-				if p then SB.sendTargetState(p, m) end
-			end, 0, aid, cid)
+			local curTarget = attackerPlayer:getTarget()
+			if curTarget and curTarget:getId() == cid then
+				scheduleTargetSync(attackerPlayer, creature)
+			end
 		end
 
 		if math.abs(delta) > 2147483647 then
@@ -453,15 +542,11 @@ function SB.processManaDelta(player, rawDelta, combatType)
 		local delta = (combatType == COMBAT_MANADRAIN) and -math.abs(rawDelta) or rawDelta
 		pool.mp = math.max(0, math.min(pool.maxMp, pool.mp + delta))
 		syncEngineMana(player, pool.mp, pool.maxMp, pool.barSize)
-		SB.sendPlayerState(player)
+		schedulePlayerSync(player)
 		return 0, true
 	end
 
-	local pid = player:getId()
-	addEvent(function(id)
-		local p = Player(id)
-		if p then SB.sendPlayerState(p) end
-	end, 0, pid)
+	schedulePlayerSync(player)
 	if math.abs(rawDelta) > 2147483647 then
 		return rawDelta > 0 and 2147483647 or -2147483647, false
 	end
@@ -489,9 +574,11 @@ function loginEv.onLogin(player)
 		syncEngineMana(player, pool.mp, pool.maxMp, pool.barSize)
 	end
 	local pid = player:getId()
+	lastSelfPayload[pid] = nil
+	lastTargetPayload[pid] = nil
 	addEvent(function(id)
 		local p = Player(id)
-		if p then SB.sendPlayerState(p) end
+		if p then SB.sendPlayerState(p, true) end
 	end, 200, pid)
 	return true
 end
@@ -504,7 +591,14 @@ function logoutEv.onLogout(player)
 		savePlayerPool(player, pool)
 		playerPools[player:getGuid()] = nil
 	end
-	lastSyncTime[player:getId()] = nil
+	local pid = player:getId()
+	lastSelfPayload[pid] = nil
+	lastTargetPayload[pid] = nil
+	lastSelfSyncMs[pid] = nil
+	lastTargetSyncMs[pid] = nil
+	pendingSelfSync[pid] = nil
+	pendingTargetSync[pid] = nil
+	lastPopupMs[pid] = nil
 	return true
 end
 logoutEv:register()
@@ -559,12 +653,12 @@ function advanceEv.onAdvance(player, skill, oldLevel, newLevel)
 		savePlayerPool(player, pool)
 	end
 
-	SB.sendPlayerState(player)
+	schedulePlayerSync(player)
 	return true
 end
 advanceEv:register()
 
--- Periodic lightweight sync (keeps HUD fresh during passive regen / target switching)
+-- Periodic lightweight sync (dirty-checked: 0 packets sent for idle players)
 local syncEvent = GlobalEvent("OtMadnessStackedBarsSync")
 function syncEvent.onThink(interval)
 	local players = Game.getPlayers()
@@ -575,13 +669,20 @@ function syncEvent.onThink(interval)
 			local target = p:getTarget()
 			if target then
 				SB.sendTargetState(p, target)
+			elseif lastTargetPayload[p:getId()] and lastTargetPayload[p:getId()] ~= TARGET_CLEAR_JSON then
+				SB.sendTargetState(p, nil)
 			end
 		end
 	end
-	-- Garbage-collect dead/removed monster pools
+	-- Garbage-collect dead/removed monster pools & popup timestamps
 	for cid in pairs(monsterPools) do
 		if not Creature(cid) then
 			monsterPools[cid] = nil
+		end
+	end
+	for cid in pairs(lastPopupMs) do
+		if not Creature(cid) then
+			lastPopupMs[cid] = nil
 		end
 	end
 	return true
@@ -611,8 +712,8 @@ function barsCmd.onSay(player, words, param)
 		msg = msg .. string.format(" | Target (%s): %s / %s (x%d/%d)", target:getName(), BN.format(thp), BN.format(tmhp), tb.bars, tb.totalBars)
 	end
 	player:sendTextMessage(MESSAGE_STATUS, msg)
-	SB.sendPlayerState(player)
-	if target then SB.sendTargetState(player, target) end
+	SB.sendPlayerState(player, true)
+	if target then SB.sendTargetState(player, target, true) end
 	return true
 end
 barsCmd:groupType("normal")
