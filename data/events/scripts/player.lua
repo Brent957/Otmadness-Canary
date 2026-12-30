@@ -535,6 +535,11 @@ function Player:onGainExperience(target, exp, rawExp)
 		return exp
 	end
 
+	-- Optional BigNum monster XP override (breaks uint64_t monster XP cap)
+	if OtMadness and OtMadness.Levels and OtMadness.Levels.getMonsterBaseExp then
+		exp = OtMadness.Levels.getMonsterBaseExp(target, exp)
+	end
+
 	-- Soul regeneration
 	local vocation = self:getVocation()
 	if self:getSoul() < vocation:getMaxSoul() and exp >= self:getLevel() then
@@ -597,11 +602,21 @@ function Player:onGainExperience(target, exp, rawExp)
 	local lowLevelBonusExp = self:getFinalLowLevelBonus()
 	local baseRateExp = self:getFinalBaseRateExperience()
 
+	local finalExp = (exp * (1 + xpBoostPercent / 100 + lowLevelBonusExp / 100)) * staminaBonusXp * baseRateExp
+
+	-- OtMadness Uncapped Virtual Levels & Flattened Post-Cap BigNum XP
+	if OtMadness and OtMadness.Levels and OtMadness.Levels.handleGainExperience then
+		return OtMadness.Levels.handleGainExperience(self, target, finalExp)
+	end
+
 	-- Return final experience value
-	return (exp * (1 + xpBoostPercent / 100 + lowLevelBonusExp / 100)) * staminaBonusXp * baseRateExp
+	return finalExp
 end
 
 function Player:onLoseExperience(exp)
+	if OtMadness and OtMadness.Levels and OtMadness.Levels.handleLoseExperience then
+		return OtMadness.Levels.handleLoseExperience(self, exp)
+	end
 	return exp
 end
 

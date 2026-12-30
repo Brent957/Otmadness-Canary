@@ -65,6 +65,10 @@ local function handleCreatureDescription(inspectedThing, lookDistance)
 		end
 	end
 
+	if inspectedThing:isPlayer() and OtMadness and OtMadness.Levels and OtMadness.Levels.formatLookDescription then
+		descriptionText = OtMadness.Levels.formatLookDescription(inspectedThing, descriptionText)
+	end
+
 	return "You see " .. descriptionText
 end
 

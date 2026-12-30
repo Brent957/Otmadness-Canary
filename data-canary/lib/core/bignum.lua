@@ -63,6 +63,9 @@ function BigNum.suffixToTier(suffix)
 	elseif up == "T" then return 4
 	end
 	local lo = s:lower()
+	if lo == "a" then
+		return 5
+	end
 	if #lo == 2 then
 		local c1 = string.byte(lo, 1) - 97
 		local c2 = string.byte(lo, 2) - 97

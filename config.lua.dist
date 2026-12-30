@@ -666,3 +666,12 @@ OTCRFeatures = {
 -- Supports plain numbers (10000000) or BigNum strings ("10M", "50M", "100M", "1B")
 stackedBarSize = 10000000
 
+-- OtMadness Uncapped Virtual Levels & Flattened Post-Cap BigNum XP
+-- Engine level is safely pinned at engineLevelCap (keep <= 60000 to avoid 16-bit client wrap at 65,535)
+-- Above engineLevelCap, per-level BigNum XP (K/M/B/T/aa..az..) handles up to 1e15 levels & 1e306 XP
+engineLevelCap = 50000
+postCapExpMode = "linear"   -- "linear" (flattened growth), "flat" (constant per level), or "cubic" (Tibia L^3)
+postCapBaseExp = "125B"     -- XP needed for engineLevelCap -> engineLevelCap + 1
+postCapExpSlope = "2.5M"    -- Extra XP added per level above engineLevelCap (used in "linear" mode)
+
+

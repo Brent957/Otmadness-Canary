@@ -256,6 +256,77 @@ function SB.setPlayerMaxMana(player, newMaxMp)
 	SB.sendPlayerState(player)
 end
 
+-- Add HP/Mana gains from virtual level-ups, automatically promoting to virtual pools past ENGINE_SAFE_CAP
+function SB.addPlayerMaxStats(player, hpGain, mpGain, healToFull)
+	if not player or not player:isPlayer() then
+		return
+	end
+	hpGain = math.max(0, tonumber(hpGain) or 0)
+	mpGain = math.max(0, tonumber(mpGain) or 0)
+	if hpGain <= 0 and mpGain <= 0 then
+		return
+	end
+
+	local pool = loadPlayerPool(player)
+	local dirtyKv = false
+
+	if hpGain > 0 then
+		local curMaxHp = pool.virtualHp and pool.maxHp or player:getMaxHealth()
+		local newMaxHp = curMaxHp + hpGain
+		if pool.virtualHp or newMaxHp >= SB.Config.ENGINE_SAFE_CAP then
+			pool.virtualHp = true
+			pool.maxHp = newMaxHp
+			pool.hp = healToFull and newMaxHp or math.min(newMaxHp, (pool.hp or player:getHealth()) + hpGain)
+			if player:getMaxHealth() ~= SB.Config.ENGINE_SAFE_CAP then
+				player:setMaxHealth(SB.Config.ENGINE_SAFE_CAP)
+			end
+			syncEngineHealth(player, pool.hp, pool.maxHp, pool.barSize)
+			dirtyKv = true
+		else
+			local floored = math.floor(newMaxHp)
+			player:setMaxHealth(floored)
+			if healToFull then
+				player:addHealth(floored)
+			else
+				player:addHealth(math.floor(hpGain))
+			end
+			pool.maxHp = player:getMaxHealth()
+			pool.hp = player:getHealth()
+		end
+	end
+
+	if mpGain > 0 then
+		local curMaxMp = pool.virtualMp and pool.maxMp or player:getMaxMana()
+		local newMaxMp = curMaxMp + mpGain
+		if pool.virtualMp or newMaxMp >= SB.Config.ENGINE_SAFE_CAP then
+			pool.virtualMp = true
+			pool.maxMp = newMaxMp
+			pool.mp = healToFull and newMaxMp or math.min(newMaxMp, (pool.mp or player:getMana()) + mpGain)
+			if player:getMaxMana() ~= SB.Config.ENGINE_SAFE_CAP then
+				player:setMaxMana(SB.Config.ENGINE_SAFE_CAP)
+			end
+			syncEngineMana(player, pool.mp, pool.maxMp, pool.barSize)
+			dirtyKv = true
+		else
+			local floored = math.floor(newMaxMp)
+			player:setMaxMana(floored)
+			if healToFull then
+				player:addMana(floored)
+			else
+				player:addMana(math.floor(mpGain))
+			end
+			pool.maxMp = player:getMaxMana()
+			pool.mp = player:getMana()
+		end
+	end
+
+	if dirtyKv then
+		savePlayerPool(player, pool)
+	end
+	schedulePlayerSync(player)
+	scheduleCreatureSpectatorSync(player)
+end
+
 function SB.setMonsterMaxHealth(monster, newMaxHp, barSize)
 	if not monster or not monster:isMonster() then
 		return false
