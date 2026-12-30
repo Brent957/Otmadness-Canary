@@ -254,6 +254,10 @@ function SB.setMonsterMaxHealth(monster, newMaxHp, barSize)
 	return true
 end
 
+local function jsonEscape(str)
+	return tostring(str or ""):gsub("\\", "\\\\"):gsub('"', '\\"'):gsub("\n", "\\n"):gsub("\r", "")
+end
+
 -- Send compact HUD update to OTClient (ExtendedOpcode 106) with dirty-checking
 function SB.sendPlayerState(player, force)
 	if not player or player:isRemoved() or not player:isUsingOtClient() then
@@ -265,26 +269,26 @@ function SB.sendPlayerState(player, force)
 	local hpBar = BN.computeBarState(hp, maxHp, barSize, BN.HP_BAR_COLORS)
 	local mpBar = BN.computeBarState(mp, maxMp, barSize, BN.MANA_BAR_COLORS)
 
-	local encoded = json.encode({
-		t = "self",
-		hp = BN.format(hp),
-		mhp = BN.format(maxHp),
-		hpBars = hpBar.bars,
-		hpTotal = hpBar.totalBars,
-		hpPct = math.floor(hpBar.pct + 0.5),
-		hpCol = hpBar.color,
-		hpNext = hpBar.nextColor,
-		vhp = vHp and 1 or 0,
-		mp = BN.format(mp),
-		mmp = BN.format(maxMp),
-		mpBars = mpBar.bars,
-		mpTotal = mpBar.totalBars,
-		mpPct = math.floor(mpBar.pct + 0.5),
-		mpCol = mpBar.color,
-		mpNext = mpBar.nextColor,
-		vmp = vMp and 1 or 0,
-		bs = BN.format(barSize),
-	})
+	local encoded = string.format(
+		'{"t":"self","hp":"%s","mhp":"%s","hpBars":%.0f,"hpTotal":%.0f,"hpPct":%d,"hpCol":"%s","hpNext":"%s","vhp":%d,"mp":"%s","mmp":"%s","mpBars":%.0f,"mpTotal":%.0f,"mpPct":%d,"mpCol":"%s","mpNext":"%s","vmp":%d,"bs":"%s"}',
+		jsonEscape(BN.format(hp)),
+		jsonEscape(BN.format(maxHp)),
+		hpBar.bars,
+		hpBar.totalBars,
+		math.floor(hpBar.pct + 0.5),
+		jsonEscape(hpBar.color),
+		jsonEscape(hpBar.nextColor),
+		vHp and 1 or 0,
+		jsonEscape(BN.format(mp)),
+		jsonEscape(BN.format(maxMp)),
+		mpBar.bars,
+		mpBar.totalBars,
+		math.floor(mpBar.pct + 0.5),
+		jsonEscape(mpBar.color),
+		jsonEscape(mpBar.nextColor),
+		vMp and 1 or 0,
+		jsonEscape(BN.format(barSize))
+	)
 	if not force and lastSelfPayload[pid] == encoded then
 		return
 	end
@@ -350,18 +354,18 @@ function SB.sendTargetState(player, target, force)
 		return
 	end
 
-	local encoded = json.encode({
-		t = "target",
-		id = target:getId(),
-		name = target:getName(),
-		hp = BN.format(hp),
-		mhp = BN.format(maxHp),
-		bars = bar.bars,
-		total = bar.totalBars,
-		pct = math.floor(bar.pct + 0.5),
-		col = bar.color,
-		next = bar.nextColor,
-	})
+	local encoded = string.format(
+		'{"t":"target","id":%d,"name":"%s","hp":"%s","mhp":"%s","bars":%.0f,"total":%.0f,"pct":%d,"col":"%s","next":"%s"}',
+		target:getId(),
+		jsonEscape(target:getName()),
+		jsonEscape(BN.format(hp)),
+		jsonEscape(BN.format(maxHp)),
+		bar.bars,
+		bar.totalBars,
+		math.floor(bar.pct + 0.5),
+		jsonEscape(bar.color),
+		jsonEscape(bar.nextColor)
+	)
 	if not force and lastTargetPayload[pid] == encoded then
 		return
 	end
@@ -422,14 +426,14 @@ function SB.sendDamagePopup(target, amount, combatType)
 	local prefix = (combatType == COMBAT_HEALING or amount > 0) and "+" or "-"
 	local text = prefix .. BN.format(math.abs(amount))
 	local color = COMBAT_TEXT_COLORS[combatType] or "#ffffff"
-	local msg = json.encode({
-		t = "dmg",
-		x = pos.x,
-		y = pos.y,
-		z = pos.z,
-		txt = text,
-		col = color,
-	})
+	local msg = string.format(
+		'{"t":"dmg","x":%d,"y":%d,"z":%d,"txt":"%s","col":"%s"}',
+		pos.x,
+		pos.y,
+		pos.z,
+		jsonEscape(text),
+		jsonEscape(color)
+	)
 	local spectators = Game.getSpectators(pos, false, true, 9, 9, 7, 7)
 	for i = 1, #spectators do
 		local spec = spectators[i]
