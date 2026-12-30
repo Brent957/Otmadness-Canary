@@ -51,10 +51,13 @@ local monsterPools = {}       -- [cid] = { hp, maxHp, barSize }
 local playerPools = {}        -- [guid] = { hp, maxHp, mp, maxMp, barSize, virtualHp, virtualMp }
 local lastSelfPayload = {}    -- [pid] = last sent JSON string (dirty-check: 0 packets when idle)
 local lastTargetPayload = {}  -- [pid] = last sent JSON string (dirty-check)
+local lastCreaturePayloads = {} -- [pid] = { [cid] = lastEntryStr }
 local lastSelfSyncMs = {}     -- [pid] = systemTime()
 local lastTargetSyncMs = {}   -- [pid] = systemTime()
+local lastCreatureSyncMs = {} -- [cid] = systemTime()
 local pendingSelfSync = {}    -- [pid] = true when an addEvent is already queued
 local pendingTargetSync = {}  -- [pid] = target creatureId when an addEvent is already queued
+local pendingCreatureSync = {} -- [cid] = true when an addEvent is already queued
 local lastPopupMs = {}        -- [targetCid] = systemTime()
 
 local function nowMs()
@@ -422,6 +425,138 @@ local function scheduleTargetSync(player, target)
 	end, delay, pid)
 end
 
+local function buildCreatureBarEntry(creature, viewerBarSize)
+	if not creature or creature:isRemoved() or creature:isNpc() or creature:getHealth() <= 0 then
+		return nil
+	end
+	local hp, maxHp, cBarSize
+	if creature:isPlayer() then
+		hp, maxHp, cBarSize = SB.getPlayerHP(creature)
+	else
+		hp, maxHp, cBarSize = SB.getMonsterHP(creature)
+	end
+	local useBarSize = math.min(cBarSize, viewerBarSize or SB.Config.DEFAULT_BAR_SIZE)
+	if maxHp <= useBarSize then
+		return nil
+	end
+	local bar = BN.computeBarState(hp, maxHp, useBarSize, BN.HP_BAR_COLORS)
+	if bar.totalBars <= 1 then
+		return nil
+	end
+	return string.format(
+		'[%d,%.0f,%.0f,%d,"%s","%s"]',
+		creature:getId(),
+		bar.bars,
+		bar.totalBars,
+		math.floor(bar.pct + 0.5),
+		bar.color,
+		bar.nextColor
+	)
+end
+
+-- Batched, per-player dirty-checked overhead stacked bars for all nearby visible creatures (>1 bar)
+function SB.sendNearbyCreatureBars(player, force)
+	if not player or player:isRemoved() or not player:isUsingOtClient() then
+		return
+	end
+	local pid = player:getId()
+	local cache = lastCreaturePayloads[pid]
+	if not cache or force then
+		cache = {}
+		lastCreaturePayloads[pid] = cache
+	end
+	local viewerPool = loadPlayerPool(player)
+	local viewerBarSize = viewerPool.barSize or SB.Config.DEFAULT_BAR_SIZE
+
+	local spectators = Game.getSpectators(player:getPosition(), false, false, 9, 9, 7, 7)
+	local visible = {}
+	local dirty = {}
+
+	for i = 1, #spectators do
+		local c = spectators[i]
+		local cid = c:getId()
+		if cid ~= pid and not c:isNpc() then
+			local entry = buildCreatureBarEntry(c, viewerBarSize)
+			if entry then
+				visible[cid] = true
+				if force or cache[cid] ~= entry then
+					cache[cid] = entry
+					dirty[#dirty + 1] = entry
+				end
+			end
+		end
+	end
+
+	-- Prune out-of-viewport creatures so returning re-syncs fresh
+	for cid in pairs(cache) do
+		if not visible[cid] then
+			cache[cid] = nil
+		end
+	end
+
+	if #dirty > 0 then
+		player:sendExtendedOpcode(SB.Config.OPCODE, '{"t":"cbars","d":[' .. table.concat(dirty, ",") .. ']}')
+	end
+end
+
+local function broadcastCreatureBarNow(creature)
+	if not creature or creature:isRemoved() or creature:isNpc() then
+		return
+	end
+	local cid = creature:getId()
+	lastCreatureSyncMs[cid] = nowMs()
+	local spectators = Game.getSpectators(creature:getPosition(), false, true, 9, 9, 7, 7)
+	for i = 1, #spectators do
+		local spec = spectators[i]
+		local pid = spec:getId()
+		if pid ~= cid and spec:isUsingOtClient() then
+			local viewerPool = loadPlayerPool(spec)
+			local entry = buildCreatureBarEntry(creature, viewerPool.barSize)
+			if entry then
+				local cache = lastCreaturePayloads[pid]
+				if not cache then
+					cache = {}
+					lastCreaturePayloads[pid] = cache
+				end
+				if cache[cid] ~= entry then
+					cache[cid] = entry
+					spec:sendExtendedOpcode(SB.Config.OPCODE, '{"t":"cbars","d":[' .. entry .. ']}')
+				end
+			end
+		end
+	end
+end
+
+local function scheduleCreatureSpectatorSync(creature)
+	if not creature or creature:isRemoved() or creature:isNpc() then
+		return
+	end
+	local cid = creature:getId()
+	if pendingCreatureSync[cid] then
+		return
+	end
+	-- Skip low-HP creatures that don't have stacked bars
+	if not monsterPools[cid] and creature:getMaxHealth() <= SB.Config.DEFAULT_BAR_SIZE then
+		if not creature:isPlayer() then
+			return
+		end
+		local pPool = playerPools[creature:getGuid()]
+		if not (pPool and pPool.virtualHp) then
+			return
+		end
+	end
+	local elapsed = nowMs() - (lastCreatureSyncMs[cid] or 0)
+	local delay = elapsed >= SB.Config.SYNC_THROTTLE_MS and 0 or (SB.Config.SYNC_THROTTLE_MS - elapsed)
+	pendingCreatureSync[cid] = true
+	addEvent(function(cId)
+		pendingCreatureSync[cId] = nil
+		local c = Creature(cId)
+		if c then
+			broadcastCreatureBarNow(c)
+		end
+	end, delay, cid)
+end
+
 local COMBAT_TEXT_COLORS = {
 	[COMBAT_PHYSICALDAMAGE] = "#e03131",
 	[COMBAT_FIREDAMAGE]     = "#ff6b35",
@@ -506,6 +641,7 @@ function SB.processHealthDelta(creature, attacker, rawDelta, combatType)
 
 		-- Regular engine HP player: coalesced HUD refresh after damage lands
 		schedulePlayerSync(creature)
+		scheduleCreatureSpectatorSync(creature)
 		if math.abs(delta) > 2147483647 then
 			SB.sendDamagePopup(creature, delta, combatType)
 			return isHealing and 2147483647 or -2147483647, false
@@ -527,6 +663,7 @@ function SB.processHealthDelta(creature, attacker, rawDelta, combatType)
 			if pool.hp <= 0 then
 				monsterPools[cid] = nil
 				lastPopupMs[cid] = nil
+				lastCreatureSyncMs[cid] = nil
 				if attackerPlayer then
 					SB.sendTargetState(attackerPlayer, nil, true)
 				end
@@ -536,6 +673,7 @@ function SB.processHealthDelta(creature, attacker, rawDelta, combatType)
 			if attackerPlayer then
 				scheduleTargetSync(attackerPlayer, creature)
 			end
+			scheduleCreatureSpectatorSync(creature)
 			-- Pass -1 engine damage when safe so Canary's C++ damageMap credits all attackers for EXP/loot
 			if not isHealing and creature:getHealth() > 2 then
 				return -1, true
@@ -543,13 +681,14 @@ function SB.processHealthDelta(creature, attacker, rawDelta, combatType)
 			return 0, true
 		end
 
-		-- Regular engine HP monster: coalesced DBZ Boss Bar update (only if attacker is targeting this creature)
+		-- Regular engine HP monster: coalesced DBZ Boss Bar & overhead bar update
 		if attackerPlayer then
 			local curTarget = attackerPlayer:getTarget()
 			if curTarget and curTarget:getId() == cid then
 				scheduleTargetSync(attackerPlayer, creature)
 			end
 		end
+		scheduleCreatureSpectatorSync(creature)
 
 		if math.abs(delta) > 2147483647 then
 			SB.sendDamagePopup(creature, delta, combatType)
@@ -604,9 +743,13 @@ function loginEv.onLogin(player)
 	local pid = player:getId()
 	lastSelfPayload[pid] = nil
 	lastTargetPayload[pid] = nil
+	lastCreaturePayloads[pid] = nil
 	addEvent(function(id)
 		local p = Player(id)
-		if p then SB.sendPlayerState(p, true) end
+		if p then
+			SB.sendPlayerState(p, true)
+			SB.sendNearbyCreatureBars(p, true)
+		end
 	end, 200, pid)
 	return true
 end
@@ -622,10 +765,13 @@ function logoutEv.onLogout(player)
 	local pid = player:getId()
 	lastSelfPayload[pid] = nil
 	lastTargetPayload[pid] = nil
+	lastCreaturePayloads[pid] = nil
 	lastSelfSyncMs[pid] = nil
 	lastTargetSyncMs[pid] = nil
+	lastCreatureSyncMs[pid] = nil
 	pendingSelfSync[pid] = nil
 	pendingTargetSync[pid] = nil
+	pendingCreatureSync[pid] = nil
 	lastPopupMs[pid] = nil
 	return true
 end
@@ -682,6 +828,7 @@ function advanceEv.onAdvance(player, skill, oldLevel, newLevel)
 	end
 
 	schedulePlayerSync(player)
+	scheduleCreatureSpectatorSync(player)
 	return true
 end
 advanceEv:register()
@@ -694,6 +841,7 @@ function syncEvent.onThink(interval)
 		local p = players[i]
 		if p:isUsingOtClient() then
 			SB.sendPlayerState(p)
+			SB.sendNearbyCreatureBars(p)
 			local target = p:getTarget()
 			if target then
 				SB.sendTargetState(p, target)
@@ -702,7 +850,7 @@ function syncEvent.onThink(interval)
 			end
 		end
 	end
-	-- Garbage-collect dead/removed monster pools & popup timestamps
+	-- Garbage-collect dead/removed monster pools & timestamps
 	for cid in pairs(monsterPools) do
 		if not Creature(cid) then
 			monsterPools[cid] = nil
@@ -711,6 +859,11 @@ function syncEvent.onThink(interval)
 	for cid in pairs(lastPopupMs) do
 		if not Creature(cid) then
 			lastPopupMs[cid] = nil
+		end
+	end
+	for cid in pairs(lastCreatureSyncMs) do
+		if not Creature(cid) then
+			lastCreatureSyncMs[cid] = nil
 		end
 	end
 	return true
@@ -825,7 +978,8 @@ function bossHpCmd.onSay(player, words, param)
 	end
 	local pool = loadPlayerPool(player)
 	SB.setMonsterMaxHealth(target, val, pool.barSize)
-	SB.sendTargetState(player, target)
+	SB.sendTargetState(player, target, true)
+	broadcastCreatureBarNow(target)
 	player:sendTextMessage(MESSAGE_STATUS, string.format("Set %s max HP to %s.", target:getName(), BN.format(val)))
 	return true
 end
@@ -859,6 +1013,7 @@ function barSizeCmd.onSay(player, words, param)
 			if not kv:get("barsize") then
 				pPool.barSize = val
 				SB.sendPlayerState(p, true)
+				SB.sendNearbyCreatureBars(p, true)
 				local t = p:getTarget()
 				if t then SB.sendTargetState(p, t, true) end
 			end
@@ -880,6 +1035,7 @@ function barSizeCmd.onSay(player, words, param)
 	end
 	savePlayerPool(player, pool)
 	SB.sendPlayerState(player, true)
+	SB.sendNearbyCreatureBars(player, true)
 	local target = player:getTarget()
 	if target then SB.sendTargetState(player, target, true) end
 	player:sendTextMessage(MESSAGE_STATUS, "Updated your DBZ bar chunk size to " .. BN.format(pool.barSize) .. ".")
