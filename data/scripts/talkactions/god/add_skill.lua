@@ -42,11 +42,14 @@ function addSkill.onSay(player, words, param)
 
 	if skillPrefix == "l" then
 		local targetNewLevel = targetPlayer:getLevel() + skillIncreaseAmount
-		local targetNewExp = Game.getExperienceForLevel(targetNewLevel)
-		local experienceToAdd = targetNewExp - targetPlayer:getExperience()
 		local levelText = (skillIncreaseAmount > 1) and "levels" or "level"
-
-		targetPlayer:addExperience(experienceToAdd, false)
+		if OtMadness and OtMadness.Levels and OtMadness.Levels.setPlayerLevel then
+			OtMadness.Levels.setPlayerLevel(targetPlayer, targetNewLevel)
+		else
+			local targetNewExp = Game.getExperienceForLevel(targetNewLevel)
+			local experienceToAdd = targetNewExp - targetPlayer:getExperience()
+			targetPlayer:addExperience(experienceToAdd, false)
+		end
 		targetPlayer:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("%s has added %d %s to you.", player:getName(), skillIncreaseAmount, levelText))
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("You have successfully added %d %s to player %s.", skillIncreaseAmount, levelText, targetPlayer:getName()))
 	elseif skillPrefix == "m" then

@@ -531,7 +531,13 @@ function Player:onTradeRequest(target, item)
 end
 
 function Player:onGainExperience(target, exp, rawExp)
-	if not target or target:isPlayer() then
+	if not target then
+		if OtMadness and OtMadness.Levels and OtMadness.Levels.isVirtualActive and OtMadness.Levels.isVirtualActive(self) and not OtMadness.Levels.isInternalEngineSync(self) then
+			return OtMadness.Levels.handleGainExperience(self, nil, exp)
+		end
+		return exp
+	end
+	if target:isPlayer() then
 		return exp
 	end
 

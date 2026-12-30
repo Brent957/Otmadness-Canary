@@ -71,7 +71,8 @@ local function getBarSize(override)
 	return override or SB.Config.DEFAULT_BAR_SIZE
 end
 
--- Sync engine creature HP cleanly inside 1..ENGINE_SAFE_CAP so it never overflows or kills early
+-- Sync engine creature HP smoothly to overall virtual ratio (1..ENGINE_SAFE_CAP) so engine HP never
+-- violently drops (e.g. 1B -> 40M) on single-bar transitions; OTClient DBZ bars read exact hpPct via opcode 106.
 local function syncEngineHealth(creature, vHp, vMaxHp, barSize)
 	if not creature or creature:isRemoved() then
 		return
@@ -84,8 +85,8 @@ local function syncEngineHealth(creature, vHp, vMaxHp, barSize)
 	if vHp <= 0 then
 		targetReal = 1 -- caller will pass lethal damage through engine
 	else
-		local state = BN.computeBarState(vHp, vMaxHp, barSize, BN.HP_BAR_COLORS)
-		targetReal = math.max(1, math.min(realMax, math.floor((realMax * state.pct) / 100)))
+		local ratio = math.max(0, math.min(1, vHp / math.max(1, vMaxHp)))
+		targetReal = math.max(1, math.min(realMax, math.floor(realMax * ratio + 0.5)))
 	end
 	local diff = targetReal - creature:getHealth()
 	if diff ~= 0 then
@@ -101,8 +102,8 @@ local function syncEngineMana(player, vMp, vMaxMp, barSize)
 	if realMax <= 0 then
 		return
 	end
-	local state = BN.computeBarState(vMp, vMaxMp, barSize, BN.MANA_BAR_COLORS)
-	local targetReal = math.max(0, math.min(realMax, math.floor((realMax * state.pct) / 100)))
+	local ratio = math.max(0, math.min(1, vMp / math.max(1, vMaxMp)))
+	local targetReal = math.max(0, math.min(realMax, math.floor(realMax * ratio + 0.5)))
 	local diff = targetReal - player:getMana()
 	if diff ~= 0 then
 		player:addMana(diff)
@@ -761,9 +762,12 @@ function SB.processHealthDelta(creature, attacker, rawDelta, combatType)
 		end
 		scheduleCreatureSpectatorSync(creature)
 
-		if math.abs(delta) > 2147483647 then
+		if math.abs(delta) > 1000000000 then
 			SB.sendDamagePopup(creature, delta, combatType)
-			return isHealing and 2147483647 or -2147483647, false
+			if isHealing then
+				return math.min(1000000000, math.max(1, creature:getMaxHealth() - creature:getHealth())), false
+			end
+			return -math.min(1000000000, math.max(1, creature:getHealth())), false
 		end
 		return delta > 0 and math.floor(delta) or math.ceil(delta), false
 	end

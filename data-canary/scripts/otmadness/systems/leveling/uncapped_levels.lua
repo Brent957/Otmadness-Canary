@@ -87,12 +87,15 @@ LVL.Config = {
 LVL.MonsterVirtualExp = LVL.MonsterVirtualExp or {}
 
 -- Runtime caches (cleaned on logout)
-local levelCache = {}     -- [guid] = { active, level, curXp }
-local xpRateTrack = {}    -- [guid] = { startMs, gained }
-local lastLvlPayload = {} -- [pid] = last JSON string sent
-local lastLvlSyncMs = {}  -- [pid] = systemTime()
-local pendingLvlSync = {} -- [pid] = true
-local lastXpPopupMs = {}  -- [pid] = systemTime()
+local levelCache = {}       -- [guid] = { active, level, curXp }
+local xpRateTrack = {}      -- [guid] = { startMs, gained }
+local lastLvlPayload = {}   -- [pid] = last JSON string sent
+local lastLvlSyncMs = {}    -- [pid] = systemTime()
+local pendingLvlSync = {}   -- [pid] = true
+local lastXpPopupMs = {}    -- [pid] = systemTime()
+local internalEngineSync = {} -- [guid] = true while synchronizing C++ engine XP
+
+local MAX_SAFE_INT64_STEP = 4000000000000000000 -- 4e18 (safely under int64_t max 9.22e18)
 
 local function nowMs()
 	if systemTime then
@@ -122,7 +125,7 @@ function LVL.formatLevel(level)
 	if level < 1000000000 then
 		return formatCommas(level)
 	end
-	return BN.format(level)
+	return BN.format(level, 3)
 end
 
 -- Wrap Player.getLevel once so all quests, promotions, spells, and weapons see the true uncapped level
@@ -154,6 +157,22 @@ function LVL.xpForNextLevel(level)
 	-- Default "linear": smooth flattened curve starting at POST_CAP_BASE_EXP
 	local delta = math.max(0, level - cfg.ENGINE_LEVEL_CAP)
 	return math.max(1, cfg.POST_CAP_BASE_EXP + cfg.POST_CAP_EXP_SLOPE * delta)
+end
+
+-- Cumulative total XP at the start of `level` (so Skills window shows real BigNum XP, never bare 0)
+function LVL.totalExpForLevel(level)
+	local cfg = LVL.Config
+	if level <= cfg.ENGINE_LEVEL_CAP then
+		return tibiaExpForLevel(level)
+	end
+	local n = level - cfg.ENGINE_LEVEL_CAP
+	local mode = cfg.CURVE_MODE
+	if mode == "flat" then
+		return cfg.EXP_AT_ENGINE_CAP + n * cfg.POST_CAP_BASE_EXP
+	elseif mode == "cubic" then
+		return tibiaExpForLevel(level)
+	end
+	return cfg.EXP_AT_ENGINE_CAP + n * cfg.POST_CAP_BASE_EXP + 0.5 * cfg.POST_CAP_EXP_SLOPE * n * (n - 1)
 end
 
 local function saveState(player, state)
@@ -213,6 +232,53 @@ end
 
 function LVL.getState(player)
 	return loadState(player)
+end
+
+function LVL.isVirtualActive(player)
+	if not player then
+		return false
+	end
+	local state = loadState(player)
+	return state.active or player:getEngineLevel() >= LVL.Config.ENGINE_LEVEL_CAP
+end
+
+function LVL.isInternalEngineSync(player)
+	if not player then
+		return false
+	end
+	return internalEngineSync[player:getGuid()] == true
+end
+
+-- Safely adjust C++ engine experience in <= 4e18 chunks so int64_t luaPlayerAdd/RemoveExperience never overflows
+local function syncEngineExpSafely(player, targetEngineLevel)
+	local targetExp = tibiaExpForLevel(targetEngineLevel)
+	local guid = player:getGuid()
+	internalEngineSync[guid] = true
+	local guard = 0
+	while guard < 16 do
+		guard = guard + 1
+		local curExp = player:getExperience()
+		local curEngLvl = player:getEngineLevel()
+		if curEngLvl == targetEngineLevel and math.abs(curExp - targetExp) < 100000 then
+			break
+		end
+		if targetExp > curExp then
+			local step = math.min(MAX_SAFE_INT64_STEP, math.floor(targetExp - curExp))
+			if step <= 0 then
+				break
+			end
+			player:addExperience(step, false)
+		elseif curExp > targetExp then
+			local step = math.min(MAX_SAFE_INT64_STEP, math.floor(curExp - targetExp))
+			if step <= 0 then
+				break
+			end
+			player:removeExperience(step, false)
+		else
+			break
+		end
+	end
+	internalEngineSync[guid] = nil
 end
 
 -- O(1) multi-level advance math for flat, linear, and cubic curves
@@ -368,12 +434,14 @@ function LVL.sendState(player, force)
 		encoded = '{"t":"lvl","v":0}'
 	else
 		local nextCost = LVL.xpForNextLevel(state.level)
+		local totalXp = LVL.totalExpForLevel(state.level) + state.curXp
 		local rem = math.max(0, nextCost - state.curXp)
 		local pct = math.max(0, math.min(99, math.floor((state.curXp / nextCost) * 100)))
 		local xph = getXpPerHour(player)
 		encoded = string.format(
-			'{"t":"lvl","v":1,"lvl":"%s","xp":"%s","nxt":"%s","rem":"%s","pct":%d,"xph":"%s","mode":"%s"}',
+			'{"t":"lvl","v":1,"lvl":"%s","tot":"%s","xp":"%s","nxt":"%s","rem":"%s","pct":%d,"xph":"%s","mode":"%s"}',
 			jsonEscape(LVL.formatLevel(state.level)),
+			jsonEscape(BN.format(totalXp)),
 			jsonEscape(BN.format(state.curXp)),
 			jsonEscape(BN.format(nextCost)),
 			jsonEscape(BN.format(rem)),
@@ -444,10 +512,19 @@ function LVL.addVirtualExperience(player, deltaXp, sendMessages)
 			sb.addPlayerMaxStats(player, hpGain, mpGain, true)
 		end
 
-		player:sendTextMessage(
-			MESSAGE_EVENT_ADVANCE,
-			string.format("You advanced from Level %s to Level %s.", LVL.formatLevel(oldLevel), LVL.formatLevel(state.level))
-		)
+		local oldFmt = LVL.formatLevel(oldLevel)
+		local newFmt = LVL.formatLevel(state.level)
+		if oldFmt == newFmt then
+			player:sendTextMessage(
+				MESSAGE_EVENT_ADVANCE,
+				string.format("You advanced +%s levels to Level %s.", LVL.formatLevel(gainedLevels), newFmt)
+			)
+		else
+			player:sendTextMessage(
+				MESSAGE_EVENT_ADVANCE,
+				string.format("You advanced from Level %s to Level %s.", oldFmt, newFmt)
+			)
+		end
 	end
 
 	scheduleStateSync(player)
@@ -476,12 +553,15 @@ function LVL.handleGainExperience(player, target, finalExp)
 	if not player or not finalExp or finalExp <= 0 or finalExp ~= finalExp then
 		return 0
 	end
+	if internalEngineSync[player:getGuid()] then
+		return math.floor(finalExp)
+	end
 
 	local cfg = LVL.Config
 	local engineLvl = player:getEngineLevel()
 	local state = loadState(player)
 
-	-- Already in uncapped virtual mode
+	-- Already in uncapped virtual mode: NEVER pass XP back to C++ addExperience
 	if state.active or engineLvl >= cfg.ENGINE_LEVEL_CAP then
 		LVL.addVirtualExperience(player, finalExp, true)
 		return 0
@@ -523,9 +603,12 @@ function LVL.handleGainExperience(player, target, finalExp)
 end
 
 -- Hook called by Player:onLoseExperience in data/events/scripts/player.lua
--- Prevents C++ death loss from desyncing virtual level & engine level at ENGINE_LEVEL_CAP.
+-- Prevents C++ death loss from downgrading engine level below ENGINE_LEVEL_CAP.
 function LVL.handleLoseExperience(player, expLoss)
 	if not player or not expLoss or expLoss <= 0 then
+		return expLoss
+	end
+	if internalEngineSync[player:getGuid()] then
 		return expLoss
 	end
 	local state = loadState(player)
@@ -562,26 +645,14 @@ end
 function LVL.setPlayerLevel(player, targetLevel)
 	targetLevel = math.max(1, math.min(LVL.Config.MAX_VIRTUAL_LEVEL, math.floor(targetLevel)))
 	local cfg = LVL.Config
-	local oldTrueLevel = player:getLevel()
 	local engineTarget = math.min(targetLevel, cfg.ENGINE_LEVEL_CAP)
-	local engineTargetExp = tibiaExpForLevel(engineTarget)
-	local curEngineExp = player:getExperience()
+
+	-- Sync C++ engine level safely (chunked to prevent int64_t overflow on >821k characters)
+	if player:getEngineLevel() ~= engineTarget then
+		syncEngineExpSafely(player, engineTarget)
+	end
 
 	local state = loadState(player)
-	if targetLevel < cfg.ENGINE_LEVEL_CAP and state.active then
-		state.active = false
-		state.level = targetLevel
-		state.curXp = 0
-		saveState(player, state)
-	end
-
-	-- Synchronize engine level cleanly up to ENGINE_LEVEL_CAP
-	if engineTargetExp > curEngineExp then
-		player:addExperience(math.floor(engineTargetExp - curEngineExp), false)
-	elseif engineTargetExp < curEngineExp then
-		player:removeExperience(math.floor(curEngineExp - engineTargetExp), false)
-	end
-
 	if targetLevel >= cfg.ENGINE_LEVEL_CAP then
 		state.active = true
 		state.level = targetLevel
@@ -593,18 +664,17 @@ function LVL.setPlayerLevel(player, targetLevel)
 	end
 	saveState(player, state)
 
-	-- Grant/scale virtual HP & Mana difference for virtual levels above ENGINE_LEVEL_CAP
-	local oldVirtualAbove = math.max(0, oldTrueLevel - cfg.ENGINE_LEVEL_CAP)
-	local newVirtualAbove = math.max(0, targetLevel - cfg.ENGINE_LEVEL_CAP)
-	local virtualDelta = newVirtualAbove - oldVirtualAbove
-	if virtualDelta > 0 then
-		local voc = player:getVocation()
-		local hpGain = (voc and voc:getHealthGain() or 20) * virtualDelta
-		local mpGain = (voc and voc:getManaGain() or 20) * virtualDelta
-		local sb = OtMadness and OtMadness.StackedBars
-		if sb and sb.addPlayerMaxStats then
-			sb.addPlayerMaxStats(player, hpGain, mpGain, true)
-		end
+	-- Recalculate clean expected Max HP & Mana for targetLevel (avoids removeExperience HP wipe / drift)
+	local voc = player:getVocation()
+	local hpPerLvl = voc and voc:getHealthGain() or 20
+	local mpPerLvl = voc and voc:getManaGain() or 20
+	local expectedMaxHp = math.max(150, 150 + hpPerLvl * math.max(0, targetLevel - 8))
+	local expectedMaxMp = math.max(55, 55 + mpPerLvl * math.max(0, targetLevel - 8))
+
+	local sb = OtMadness and OtMadness.StackedBars
+	if sb and sb.setPlayerMaxHealth and sb.setPlayerMaxMana then
+		sb.setPlayerMaxHealth(player, expectedMaxHp)
+		sb.setPlayerMaxMana(player, expectedMaxMp)
 	end
 
 	LVL.sendState(player, true)
@@ -622,6 +692,25 @@ function lvlLogin.onLogin(player)
 	lastLvlSyncMs[pid] = nil
 	pendingLvlSync[pid] = nil
 	lastXpPopupMs[pid] = nil
+
+	-- If an existing character logged in with engine level > ENGINE_LEVEL_CAP (e.g. 853k),
+	-- safely pin their C++ engine level back to ENGINE_LEVEL_CAP while keeping their full true level & HP/Mana!
+	if state.active and player:getEngineLevel() > LVL.Config.ENGINE_LEVEL_CAP then
+		local trueLevel = state.level
+		local voc = player:getVocation()
+		local hpPerLvl = voc and voc:getHealthGain() or 20
+		local mpPerLvl = voc and voc:getManaGain() or 20
+		local expectedMaxHp = math.max(150, 150 + hpPerLvl * math.max(0, trueLevel - 8))
+		local expectedMaxMp = math.max(55, 55 + mpPerLvl * math.max(0, trueLevel - 8))
+		syncEngineExpSafely(player, LVL.Config.ENGINE_LEVEL_CAP)
+		local sb = OtMadness and OtMadness.StackedBars
+		if sb and sb.setPlayerMaxHealth and sb.setPlayerMaxMana then
+			local curHp, curMaxHp = sb.getPlayerHP(player)
+			local curMp, curMaxMp = sb.getPlayerMana(player)
+			sb.setPlayerMaxHealth(player, math.max(curMaxHp or 0, expectedMaxHp))
+			sb.setPlayerMaxMana(player, math.max(curMaxMp or 0, expectedMaxMp))
+		end
+	end
 
 	if state.active then
 		addEvent(function(id)
@@ -743,7 +832,10 @@ function addXpCmd.onSay(player, words, param)
 	end
 	local remEngine = LVL.handleGainExperience(target, nil, val)
 	if remEngine and remEngine > 0 then
+		local tGuid = target:getGuid()
+		internalEngineSync[tGuid] = true
 		target:addExperience(remEngine, true)
+		internalEngineSync[tGuid] = nil
 	end
 	player:sendTextMessage(MESSAGE_STATUS, string.format("Granted %s XP to %s (now Level %s).", BN.format(val), target:getName(), LVL.formatLevel(target:getLevel())))
 	return true
