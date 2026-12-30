@@ -1,7 +1,11 @@
 local familiarOnAdvance = CreatureEvent("FamiliarAdvance")
 
 function familiarOnAdvance.onAdvance(player, skill, oldLevel, newLevel)
-	local vocation = FAMILIAR_ID[player:getVocation():getBaseId()]
+	local playerVoc = player:getVocation()
+	if not playerVoc or playerVoc:getId() > 10 then
+		return true
+	end
+	local vocation = FAMILIAR_ID[playerVoc:getBaseId()]
 	if newLevel < 200 and not player:isPremium() then
 		return true
 	end

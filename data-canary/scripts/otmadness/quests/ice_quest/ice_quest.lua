@@ -112,12 +112,24 @@ end
 icePromo3Add:aid(4343)
 icePromo3Add:register()
 
+local function removeNonWallItem(pos, itemId)
+	local tile = Tile(pos)
+	if not tile then
+		return
+	end
+	local item = tile:getItemById(itemId)
+	if item then
+		item:remove(1)
+	end
+end
+
 local iceCorpseClean = MoveEvent()
 iceCorpseClean:type("additem")
 
 function iceCorpseClean.onAddItem(moveitem, tileitem, position)
-	if moveitem:getId() ~= ICE_BOSS_WALL_ID then
-		moveitem:remove(1)
+	local itemId = moveitem:getId()
+	if itemId ~= ICE_BOSS_WALL_ID then
+		addEvent(removeNonWallItem, 100, position, itemId)
 	end
 	return true
 end
@@ -154,8 +166,9 @@ local archIceClean = MoveEvent()
 archIceClean:type("additem")
 
 function archIceClean.onAddItem(moveitem, tileitem, position)
-	if moveitem:getId() ~= ARCHICE_WALL_ID then
-		moveitem:remove(1)
+	local itemId = moveitem:getId()
+	if itemId ~= ARCHICE_WALL_ID then
+		addEvent(removeNonWallItem, 100, position, itemId)
 	end
 	return true
 end

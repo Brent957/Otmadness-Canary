@@ -6,7 +6,11 @@ function familiarOnLogin.onLogin(player)
 	end
 
 	player:registerEvent("FamiliarAdvance")
-	local vocation = FAMILIAR_ID[player:getVocation():getBaseId()]
+	local playerVoc = player:getVocation()
+	if not playerVoc or playerVoc:getId() > 10 then
+		return true
+	end
+	local vocation = FAMILIAR_ID[playerVoc:getBaseId()]
 
 	local familiarName
 	local familiarSummonTime = player:kv():get("familiar-summon-time") or 0
