@@ -15,6 +15,11 @@ monster.maxHealth = 175000000
 monster.race = "blood"
 monster.corpse = 3994
 monster.speed = 1500
+
+monster.bosstiary = {
+	bossRaceId = 50114,
+	bossRace = RARITY_ARCHFOE,
+}
 monster.changeTarget = { interval = 2000, chance = 5 }
 
 monster.flags = {

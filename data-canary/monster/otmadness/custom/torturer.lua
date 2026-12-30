@@ -11,6 +11,19 @@ monster.maxHealth = 30000000
 monster.race = "fire"
 monster.corpse = 0
 monster.speed = 10000
+
+monster.raceId = 50040
+monster.Bestiary = {
+	class = "Demon",
+	race = BESTY_RACE_DEMON,
+	toKill = 1000,
+	FirstUnlock = 50,
+	SecondUnlock = 500,
+	CharmsPoints = 50,
+	Stars = 3,
+	Occurrence = 0,
+	Locations = "OtMadness Dark Dungeons.",
+}
 monster.manaCost = 200027
 
 monster.changeTarget = { interval = 60000, chance = 0 }

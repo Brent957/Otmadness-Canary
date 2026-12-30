@@ -16,6 +16,19 @@ monster.race = "venom"
 monster.corpse = 4191
 monster.speed = 10000
 
+monster.raceId = 50027
+monster.Bestiary = {
+	class = "Demon",
+	race = BESTY_RACE_DEMON,
+	toKill = 2500,
+	FirstUnlock = 100,
+	SecondUnlock = 1000,
+	CharmsPoints = 100,
+	Stars = 5,
+	Occurrence = 1,
+	Locations = "OtMadness Inferno Quest.",
+}
+
 monster.changeTarget = { interval = 2000, chance = 5 }
 
 monster.flags = {

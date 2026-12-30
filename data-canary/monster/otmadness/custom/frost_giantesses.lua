@@ -15,6 +15,19 @@ monster.maxHealth = 275
 monster.race = "blood"
 monster.corpse = 7330
 monster.speed = 195
+
+monster.raceId = 50020
+monster.Bestiary = {
+	class = "Giant",
+	race = BESTY_RACE_GIANT,
+	toKill = 250,
+	FirstUnlock = 10,
+	SecondUnlock = 100,
+	CharmsPoints = 15,
+	Stars = 1,
+	Occurrence = 0,
+	Locations = "OtMadness Ice Quest & Frost Grounds.",
+}
 monster.manaCost = 490
 
 monster.changeTarget = { interval = 2000, chance = 5 }

@@ -12,6 +12,19 @@ monster.race = "blood"
 monster.corpse = 6327
 monster.speed = 220
 
+monster.raceId = 50006
+monster.Bestiary = {
+	class = "Demon",
+	race = BESTY_RACE_DEMON,
+	toKill = 500,
+	FirstUnlock = 25,
+	SecondUnlock = 250,
+	CharmsPoints = 25,
+	Stars = 2,
+	Occurrence = 0,
+	Locations = "OtMadness Dark Dungeons.",
+}
+
 monster.changeTarget = { interval = 60000, chance = 0 }
 
 monster.flags = {

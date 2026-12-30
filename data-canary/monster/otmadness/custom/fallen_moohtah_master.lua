@@ -15,6 +15,19 @@ monster.maxHealth = 8000
 monster.race = "blood"
 monster.corpse = 7530
 monster.speed = 290
+
+monster.raceId = 50016
+monster.Bestiary = {
+	class = "Humanoid",
+	race = BESTY_RACE_HUMANOID,
+	toKill = 250,
+	FirstUnlock = 10,
+	SecondUnlock = 100,
+	CharmsPoints = 15,
+	Stars = 1,
+	Occurrence = 0,
+	Locations = "OtMadness Hunting Grounds.",
+}
 monster.manaCost = 5550
 
 monster.changeTarget = { interval = 2000, chance = 5 }

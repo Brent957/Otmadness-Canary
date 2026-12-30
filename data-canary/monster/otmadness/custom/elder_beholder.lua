@@ -15,6 +15,19 @@ monster.maxHealth = 1100
 monster.race = "venom"
 monster.corpse = 4233
 monster.speed = 170
+
+monster.raceId = 50014
+monster.Bestiary = {
+	class = "Magical",
+	race = BESTY_RACE_MAGICAL,
+	toKill = 250,
+	FirstUnlock = 10,
+	SecondUnlock = 100,
+	CharmsPoints = 15,
+	Stars = 1,
+	Occurrence = 0,
+	Locations = "OtMadness Dungeons.",
+}
 monster.changeTarget = { interval = 2000, chance = 5 }
 
 monster.flags = {

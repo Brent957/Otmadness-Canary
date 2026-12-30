@@ -25,11 +25,6 @@ monster.changeTarget = {
 	chance = 11,
 }
 
-monster.bosstiary = {
-	bossRaceId = 1561,
-	bossRace = RARITY_ARCHFOE,
-}
-
 monster.strategiesTarget = {
 	nearest = 70,
 	health = 10,

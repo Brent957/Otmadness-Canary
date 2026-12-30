@@ -16,6 +16,19 @@ monster.race = "venom"
 monster.corpse = 6552
 monster.speed = 120
 
+monster.raceId = 50045
+monster.Bestiary = {
+	class = "Slime",
+	race = BESTY_RACE_SLIME,
+	toKill = 500,
+	FirstUnlock = 25,
+	SecondUnlock = 250,
+	CharmsPoints = 25,
+	Stars = 2,
+	Occurrence = 0,
+	Locations = "OtMadness Custom Spawns.",
+}
+
 monster.changeTarget = { interval = 2000, chance = 5 }
 
 monster.flags = {

@@ -16,6 +16,11 @@ monster.race = "venom"
 monster.corpse = 6552
 monster.speed = 300
 
+monster.bosstiary = {
+	bossRaceId = 50110,
+	bossRace = RARITY_ARCHFOE,
+}
+
 monster.changeTarget = { interval = 2000, chance = 5 }
 
 monster.flags = {

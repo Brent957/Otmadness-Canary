@@ -16,6 +16,19 @@ monster.race = "blood"
 monster.corpse = 5526
 monster.speed = 3000
 
+monster.raceId = 50004
+monster.Bestiary = {
+	class = "Vermin",
+	race = BESTY_RACE_VERMIN,
+	toKill = 2500,
+	FirstUnlock = 100,
+	SecondUnlock = 1000,
+	CharmsPoints = 100,
+	Stars = 5,
+	Occurrence = 1,
+	Locations = "OtMadness Custom Spawns.",
+}
+
 monster.changeTarget = { interval = 2000, chance = 5 }
 
 monster.flags = {

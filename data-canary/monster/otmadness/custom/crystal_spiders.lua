@@ -16,6 +16,19 @@ monster.race = "undead"
 monster.corpse = 7344
 monster.speed = 220
 
+monster.raceId = 50005
+monster.Bestiary = {
+	class = "Vermin",
+	race = BESTY_RACE_VERMIN,
+	toKill = 250,
+	FirstUnlock = 10,
+	SecondUnlock = 100,
+	CharmsPoints = 15,
+	Stars = 1,
+	Occurrence = 0,
+	Locations = "OtMadness Ice Caves.",
+}
+
 monster.changeTarget = { interval = 5000, chance = 8 }
 
 monster.flags = {

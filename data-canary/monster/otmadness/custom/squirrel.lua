@@ -15,6 +15,19 @@ monster.maxHealth = 2000000000
 monster.race = "blood"
 monster.corpse = 276
 monster.speed = 2000
+
+monster.raceId = 50039
+monster.Bestiary = {
+	class = "Mammal",
+	race = BESTY_RACE_MAMMAL,
+	toKill = 2500,
+	FirstUnlock = 100,
+	SecondUnlock = 1000,
+	CharmsPoints = 100,
+	Stars = 5,
+	Occurrence = 1,
+	Locations = "OtMadness Custom Spawns.",
+}
 monster.manaCost = 200
 
 monster.changeTarget = { interval = 60000, chance = 0 }

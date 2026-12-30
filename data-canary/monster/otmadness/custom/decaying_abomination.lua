@@ -16,6 +16,19 @@ monster.race = "blood"
 monster.corpse = 7256
 monster.speed = 1070
 
+monster.raceId = 50008
+monster.Bestiary = {
+	class = "Undead",
+	race = BESTY_RACE_UNDEAD,
+	toKill = 1500,
+	FirstUnlock = 75,
+	SecondUnlock = 750,
+	CharmsPoints = 75,
+	Stars = 4,
+	Occurrence = 1,
+	Locations = "OtMadness Endgame Crypts.",
+}
+
 monster.changeTarget = { interval = 60000, chance = 0 }
 
 monster.flags = {

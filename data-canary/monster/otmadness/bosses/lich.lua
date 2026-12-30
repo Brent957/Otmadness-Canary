@@ -15,6 +15,11 @@ monster.maxHealth = 1575000000
 monster.race = "undead"
 monster.corpse = 4206
 monster.speed = 500
+
+monster.bosstiary = {
+	bossRaceId = 50111,
+	bossRace = RARITY_ARCHFOE,
+}
 monster.changeTarget = { interval = 2000, chance = 5 }
 
 monster.flags = {

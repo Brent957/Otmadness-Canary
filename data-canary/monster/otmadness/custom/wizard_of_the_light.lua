@@ -16,6 +16,19 @@ monster.race = "blood"
 monster.corpse = 4182
 monster.speed = 300
 
+monster.raceId = 50041
+monster.Bestiary = {
+	class = "Human",
+	race = BESTY_RACE_HUMAN,
+	toKill = 500,
+	FirstUnlock = 25,
+	SecondUnlock = 250,
+	CharmsPoints = 25,
+	Stars = 2,
+	Occurrence = 0,
+	Locations = "OtMadness Temple of Light.",
+}
+
 monster.changeTarget = { interval = 2000, chance = 5 }
 
 monster.flags = {

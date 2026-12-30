@@ -15,6 +15,19 @@ monster.maxHealth = 50000
 monster.race = "fire"
 monster.corpse = 0
 monster.speed = 10000
+
+monster.raceId = 50009
+monster.Bestiary = {
+	class = "Demon",
+	race = BESTY_RACE_DEMON,
+	toKill = 500,
+	FirstUnlock = 25,
+	SecondUnlock = 250,
+	CharmsPoints = 25,
+	Stars = 2,
+	Occurrence = 0,
+	Locations = "OtMadness Demonic Crypts.",
+}
 monster.manaCost = 1027
 
 monster.changeTarget = { interval = 2000, chance = 5 }

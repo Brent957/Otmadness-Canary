@@ -16,6 +16,19 @@ monster.maxHealth = 300
 monster.race = "blood"
 monster.corpse = 4311
 monster.speed = 170
+
+monster.raceId = 50029
+monster.Bestiary = {
+	class = "Human",
+	race = BESTY_RACE_HUMAN,
+	toKill = 250,
+	FirstUnlock = 10,
+	SecondUnlock = 100,
+	CharmsPoints = 15,
+	Stars = 1,
+	Occurrence = 0,
+	Locations = "OtMadness Mage Grounds.",
+}
 monster.changeTarget = { interval = 2000, chance = 5 }
 
 monster.flags = {

@@ -16,6 +16,11 @@ monster.race = "blood"
 monster.corpse = 4311
 monster.speed = 1220
 
+monster.bosstiary = {
+	bossRaceId = 50118,
+	bossRace = RARITY_ARCHFOE,
+}
+
 monster.changeTarget = { interval = 1000, chance = 50 }
 
 monster.flags = {

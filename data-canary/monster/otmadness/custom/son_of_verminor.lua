@@ -15,6 +15,19 @@ monster.maxHealth = 200000000
 monster.race = "venom"
 monster.corpse = 2856
 monster.speed = 140
+
+monster.raceId = 50038
+monster.Bestiary = {
+	class = "Demon",
+	race = BESTY_RACE_DEMON,
+	toKill = 1500,
+	FirstUnlock = 75,
+	SecondUnlock = 750,
+	CharmsPoints = 75,
+	Stars = 4,
+	Occurrence = 1,
+	Locations = "OtMadness Verminor Lair.",
+}
 monster.manaCost = 0
 
 monster.changeTarget = { interval = 2000, chance = 5 }

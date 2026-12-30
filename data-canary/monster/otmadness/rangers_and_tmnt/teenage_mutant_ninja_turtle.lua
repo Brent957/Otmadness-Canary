@@ -16,6 +16,19 @@ monster.race = "blood"
 monster.corpse = 6072
 monster.speed = 880
 
+monster.raceId = 50050
+monster.Bestiary = {
+	class = "Reptile",
+	race = BESTY_RACE_REPTILE,
+	toKill = 1000,
+	FirstUnlock = 50,
+	SecondUnlock = 500,
+	CharmsPoints = 50,
+	Stars = 3,
+	Occurrence = 0,
+	Locations = "OtMadness Sewer & TMNT Grounds.",
+}
+
 monster.changeTarget = { interval = 2000, chance = 5 }
 
 monster.flags = {

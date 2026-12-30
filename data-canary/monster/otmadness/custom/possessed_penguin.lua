@@ -16,6 +16,19 @@ monster.race = "blood"
 monster.corpse = 7334
 monster.speed = 656
 
+monster.raceId = 50035
+monster.Bestiary = {
+	class = "Bird",
+	race = BESTY_RACE_BIRD,
+	toKill = 1000,
+	FirstUnlock = 50,
+	SecondUnlock = 500,
+	CharmsPoints = 50,
+	Stars = 3,
+	Occurrence = 0,
+	Locations = "OtMadness Ice Hunting Grounds.",
+}
+
 monster.changeTarget = { interval = 2000, chance = 5 }
 
 monster.flags = {
