@@ -55,10 +55,13 @@ local lastCreaturePayloads = {} -- [pid] = { [cid] = lastEntryStr }
 local lastSelfSyncMs = {}     -- [pid] = systemTime()
 local lastTargetSyncMs = {}   -- [pid] = systemTime()
 local lastCreatureSyncMs = {} -- [cid] = systemTime()
-local pendingSelfSync = {}    -- [pid] = true when an addEvent is already queued
+local pendingSelfSync = {}    -- [pid] = scheduledAt ms when an addEvent is already queued
 local pendingTargetSync = {}  -- [pid] = target creatureId when an addEvent is already queued
-local pendingCreatureSync = {} -- [cid] = true when an addEvent is already queued
+local pendingCreatureSync = {} -- [cid] = scheduledAt ms when an addEvent is already queued
 local lastPopupMs = {}        -- [targetCid] = systemTime()
+
+local schedulePlayerSync
+local scheduleCreatureSpectatorSync
 
 local function nowMs()
 	if systemTime then
@@ -396,17 +399,18 @@ function SB.sendPlayerState(player, force)
 	player:sendExtendedOpcode(SB.Config.OPCODE, encoded)
 end
 
-local function schedulePlayerSync(player)
+function schedulePlayerSync(player)
 	if not player or player:isRemoved() or not player:isUsingOtClient() then
 		return
 	end
 	local pid = player:getId()
-	if pendingSelfSync[pid] then
+	local now = nowMs()
+	if pendingSelfSync[pid] and (now - pendingSelfSync[pid]) < 1000 then
 		return
 	end
-	local elapsed = nowMs() - (lastSelfSyncMs[pid] or 0)
+	local elapsed = now - (lastSelfSyncMs[pid] or 0)
 	local delay = elapsed >= SB.Config.SYNC_THROTTLE_MS and 0 or (SB.Config.SYNC_THROTTLE_MS - elapsed)
-	pendingSelfSync[pid] = true
+	pendingSelfSync[pid] = now
 	addEvent(function(id)
 		pendingSelfSync[id] = nil
 		local p = Player(id)
@@ -599,12 +603,13 @@ local function broadcastCreatureBarNow(creature)
 	end
 end
 
-local function scheduleCreatureSpectatorSync(creature)
+function scheduleCreatureSpectatorSync(creature)
 	if not creature or creature:isRemoved() or creature:isNpc() then
 		return
 	end
 	local cid = creature:getId()
-	if pendingCreatureSync[cid] then
+	local now = nowMs()
+	if pendingCreatureSync[cid] and (now - pendingCreatureSync[cid]) < 1000 then
 		return
 	end
 	-- Skip low-HP creatures that don't have stacked bars
@@ -617,9 +622,9 @@ local function scheduleCreatureSpectatorSync(creature)
 			return
 		end
 	end
-	local elapsed = nowMs() - (lastCreatureSyncMs[cid] or 0)
+	local elapsed = now - (lastCreatureSyncMs[cid] or 0)
 	local delay = elapsed >= SB.Config.SYNC_THROTTLE_MS and 0 or (SB.Config.SYNC_THROTTLE_MS - elapsed)
-	pendingCreatureSync[cid] = true
+	pendingCreatureSync[cid] = now
 	addEvent(function(cId)
 		pendingCreatureSync[cId] = nil
 		local c = Creature(cId)
