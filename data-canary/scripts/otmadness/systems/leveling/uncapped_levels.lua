@@ -76,9 +76,9 @@ LVL.Config = {
 	ENGINE_LEVEL_CAP = ENGINE_CAP,
 	EXP_AT_ENGINE_CAP = tibiaExpForLevel(ENGINE_CAP),
 	MAX_VIRTUAL_LEVEL = 1e15, -- 1 quadrillion levels (exact integer in IEEE-754 double)
-	CURVE_MODE = readConfigMode("postCapExpMode", "linear"), -- "linear" | "flat" | "cubic"
-	POST_CAP_BASE_EXP = readConfigBigNum("postCapBaseExp", 125000000000, 1000), -- 125B (continuous at level 50,000)
-	POST_CAP_EXP_SLOPE = readConfigBigNum("postCapExpSlope", 2500000, 0),       -- +2.5M XP per level above cap
+	CURVE_MODE = readConfigMode("postCapExpMode", "cubic"), -- "cubic" (OG Tibia L^3) | "linear" | "flat"
+	POST_CAP_BASE_EXP = readConfigBigNum("postCapBaseExp", 125000000000, 1000), -- 125B (used by "linear"/"flat")
+	POST_CAP_EXP_SLOPE = readConfigBigNum("postCapExpSlope", 2500000, 0),       -- +2.5M XP/lvl (used by "linear")
 	SYNC_THROTTLE_MS = 150,
 	POPUP_THROTTLE_MS = 250,
 }
@@ -344,28 +344,37 @@ local function advanceVirtualState(state, deltaXp)
 			state.level = state.level + k
 		end
 	else
-		-- "cubic": O(log N) binary search (<= 55 iterations) on Tibia's L^3 formula
-		local startExp = tibiaExpForLevel(state.level)
-		local targetExp = startExp + total
-		local lo = state.level
-		local hi = math.min(maxLvl, math.max(state.level + 1, math.floor(((targetExp * 0.06) ^ (1 / 3)) + 16)))
-		while hi < maxLvl and tibiaExpForLevel(hi) <= targetExp do
-			hi = math.min(maxLvl, hi * 2)
-		end
-		while lo < hi do
-			local mid = math.floor((lo + hi + 1) / 2)
-			if tibiaExpForLevel(mid) <= targetExp then
-				lo = mid
-			else
-				hi = mid - 1
-			end
-		end
-		gained = lo - oldLevel
-		state.level = lo
-		if state.level >= maxLvl then
-			state.curXp = 0
+		-- "cubic" (OG Tibia L^3): exact algebraic difference E(L+k) - E(L) avoids float cancellation at huge levels
+		local L = state.level
+		local step1 = 50 * L * L - 150 * L + 200
+		if total < step1 then
+			gained = 0
+			state.curXp = total
 		else
-			state.curXp = math.max(0, targetExp - tibiaExpForLevel(state.level))
+			local function cubicCost(k)
+				return k * step1 + (50 * L - 50) * k * (k - 1) + (50 / 3) * k * (k - 1) * (k - 2)
+			end
+			local maxGain = maxLvl - L
+			local lo = 1
+			local hi = math.min(maxGain, math.max(1, math.floor(((total * 0.06) ^ (1 / 3)) + 16)))
+			while hi < maxGain and cubicCost(hi) <= total do
+				hi = math.min(maxGain, hi * 2)
+			end
+			while lo < hi do
+				local mid = math.floor((lo + hi + 1) / 2)
+				if cubicCost(mid) <= total then
+					lo = mid
+				else
+					hi = mid - 1
+				end
+			end
+			gained = lo
+			state.level = L + lo
+			if state.level >= maxLvl then
+				state.curXp = 0
+			else
+				state.curXp = math.max(0, total - cubicCost(lo))
+			end
 		end
 	end
 
@@ -745,6 +754,16 @@ lvlLogout:register()
 -- ============================================================================
 -- TalkActions: !level / !xp (player) + /setlevel, /addxp, /xpcurve (GOD)
 -- ============================================================================
+local function formatCurveSummary()
+	local mode = LVL.Config.CURVE_MODE
+	if mode == "cubic" then
+		return "cubic (OG Tibia L^3)"
+	elseif mode == "flat" then
+		return string.format("flat (base %s/lvl)", BN.format(LVL.Config.POST_CAP_BASE_EXP))
+	end
+	return string.format("linear (base %s, +%s/lvl)", BN.format(LVL.Config.POST_CAP_BASE_EXP), BN.format(LVL.Config.POST_CAP_EXP_SLOPE))
+end
+
 local levelInfoCmd = TalkAction("!level", "!xp", "!exp")
 function levelInfoCmd.onSay(player, words, param)
 	local state = loadState(player)
@@ -757,9 +776,9 @@ function levelInfoCmd.onSay(player, words, param)
 		local prog = math.max(0, curExp - curFloor)
 		local pct = math.max(0, math.min(99, math.floor((prog / needed) * 100)))
 		player:sendTextMessage(MESSAGE_STATUS, string.format(
-			"[Level] %s | XP: %s / %s (%d%%) | Uncapped BigNum leveling activates automatically at Level %s (%s curve).",
+			"[Level] %s | XP: %s / %s (%d%%) | Uncapped BigNum leveling activates automatically at Level %s (%s).",
 			LVL.formatLevel(lvl), BN.format(prog), BN.format(needed), pct,
-			LVL.formatLevel(LVL.Config.ENGINE_LEVEL_CAP), LVL.Config.CURVE_MODE
+			LVL.formatLevel(LVL.Config.ENGINE_LEVEL_CAP), formatCurveSummary()
 		))
 		return true
 	end
@@ -768,15 +787,13 @@ function levelInfoCmd.onSay(player, words, param)
 	local pct = math.max(0, math.min(99, math.floor((state.curXp / nextCost) * 100)))
 	local xph = getXpPerHour(player)
 	player:sendTextMessage(MESSAGE_STATUS, string.format(
-		"[Level] %s [Uncapped] | Progress: %s / %s (%d%%) | XP/h: %s | Curve: %s (base %s, +%s/lvl)",
+		"[Level] %s [Uncapped] | Progress: %s / %s (%d%%) | XP/h: %s | Curve: %s",
 		LVL.formatLevel(state.level),
 		BN.format(state.curXp),
 		BN.format(nextCost),
 		pct,
 		xph > 0 and BN.format(xph) or "0",
-		LVL.Config.CURVE_MODE,
-		BN.format(LVL.Config.POST_CAP_BASE_EXP),
-		BN.format(LVL.Config.POST_CAP_EXP_SLOPE)
+		formatCurveSummary()
 	))
 	LVL.sendState(player, true)
 	return true
@@ -849,18 +866,16 @@ function xpCurveCmd.onSay(player, words, param)
 	local raw = param:trim()
 	if raw == "" then
 		player:sendTextMessage(MESSAGE_STATUS, string.format(
-			"[XP Curve] Cap: %s | Mode: %s | Base: %s | Slope: +%s/lvl. Usage: /xpcurve mode <linear|flat|cubic> | base <amt> | slope <amt>",
+			"[XP Curve] Cap: %s | Curve: %s. Usage: /xpcurve mode <cubic|linear|flat> | base <amt> | slope <amt>",
 			LVL.formatLevel(LVL.Config.ENGINE_LEVEL_CAP),
-			LVL.Config.CURVE_MODE,
-			BN.format(LVL.Config.POST_CAP_BASE_EXP),
-			BN.format(LVL.Config.POST_CAP_EXP_SLOPE)
+			formatCurveSummary()
 		))
 		return true
 	end
 
 	local key, valStr = raw:match("^(%S+)%s+(.+)$")
 	if not key or not valStr then
-		player:sendCancelMessage("Usage: /xpcurve mode <linear|flat|cubic> | base <amount> | slope <amount>")
+		player:sendCancelMessage("Usage: /xpcurve mode <cubic|linear|flat> | base <amount> | slope <amount>")
 		return true
 	end
 	key = key:lower()
@@ -869,7 +884,7 @@ function xpCurveCmd.onSay(player, words, param)
 	if key == "mode" then
 		local lo = valStr:lower()
 		if lo ~= "linear" and lo ~= "flat" and lo ~= "cubic" then
-			player:sendCancelMessage("Invalid mode. Choose: linear, flat, or cubic.")
+			player:sendCancelMessage("Invalid mode. Choose: cubic, linear, or flat.")
 			return true
 		end
 		LVL.Config.CURVE_MODE = lo
@@ -896,10 +911,8 @@ function xpCurveCmd.onSay(player, words, param)
 		LVL.sendState(p, true)
 	end
 	player:sendTextMessage(MESSAGE_STATUS, string.format(
-		"Updated XP curve -> Mode: %s | Base: %s | Slope: +%s/lvl (edit config.lua to persist).",
-		LVL.Config.CURVE_MODE,
-		BN.format(LVL.Config.POST_CAP_BASE_EXP),
-		BN.format(LVL.Config.POST_CAP_EXP_SLOPE)
+		"Updated XP curve -> %s (edit config.lua to persist).",
+		formatCurveSummary()
 	))
 	return true
 end
