@@ -464,7 +464,7 @@ function LVL.sendState(player, force)
 		encoded = string.format(
 			'{"t":"lvl","v":1,"lvl":"%s","tot":"%s","xp":"%s","nxt":"%s","rem":"%s","pct":%d,"xph":"%s","mode":"%s"}',
 			jsonEscape(LVL.formatLevel(state.level)),
-			jsonEscape(BN.format(totalXp)),
+			jsonEscape(BN.format(totalXp, 3)),
 			jsonEscape(BN.format(state.curXp)),
 			jsonEscape(BN.format(nextCost)),
 			jsonEscape(BN.format(rem)),
@@ -479,20 +479,31 @@ function LVL.sendState(player, force)
 	end
 	lastLvlPayload[pid] = encoded
 	lastLvlSyncMs[pid] = nowMs()
+	pendingLvlSync[pid] = nil
 	player:sendExtendedOpcode(LVL.Config.OPCODE, encoded)
 end
 
-local function scheduleStateSync(player)
+local function scheduleStateSync(player, immediate)
 	if not player or player:isRemoved() or not player:isUsingOtClient() then
 		return
 	end
 	local pid = player:getId()
-	if pendingLvlSync[pid] then
+	local now = nowMs()
+	local elapsed = now - (lastLvlSyncMs[pid] or 0)
+
+	-- Send immediately on level-ups or whenever the throttle window has elapsed
+	if immediate or elapsed >= LVL.Config.SYNC_THROTTLE_MS or elapsed < 0 then
+		LVL.sendState(player, immediate == true)
 		return
 	end
-	local elapsed = nowMs() - (lastLvlSyncMs[pid] or 0)
-	local delay = elapsed >= LVL.Config.SYNC_THROTTLE_MS and 0 or (LVL.Config.SYNC_THROTTLE_MS - elapsed)
-	pendingLvlSync[pid] = true
+
+	-- Coalesce rapid sub-150ms XP bursts, with a 1s expiry guard so pendingLvlSync can never stall
+	local pendingAt = pendingLvlSync[pid]
+	if pendingAt and (now - pendingAt) < 1000 then
+		return
+	end
+	local delay = math.max(100, LVL.Config.SYNC_THROTTLE_MS - elapsed)
+	pendingLvlSync[pid] = now
 	addEvent(function(id)
 		pendingLvlSync[id] = nil
 		local p = Player(id)
@@ -558,7 +569,7 @@ function LVL.addVirtualExperience(player, deltaXp, sendMessages)
 		end
 	end
 
-	scheduleStateSync(player)
+	scheduleStateSync(player, gainedLevels > 0)
 	return gainedLevels
 end
 
@@ -617,18 +628,18 @@ function LVL.handleGainExperience(player, target, finalExp)
 	state.curXp = 0
 	saveState(player, state)
 
-	if overflow > 0 then
-		-- Defer virtual overflow by 0ms so C++ finishes applying the engine cap level-up first
-		local pid = player:getId()
-		addEvent(function(id, extraXp)
-			local p = Player(id)
-			if p then
-				LVL.addVirtualExperience(p, extraXp, toCap == 0)
-			end
-		end, 0, pid, overflow)
-	else
-		scheduleStateSync(player)
-	end
+	-- Defer virtual overflow & forced HUD sync so C++ finishes applying the engine cap level-up first
+	local pid = player:getId()
+	addEvent(function(id, extraXp, showMsg)
+		local p = Player(id)
+		if not p then
+			return
+		end
+		if extraXp and extraXp > 0 then
+			LVL.addVirtualExperience(p, extraXp, showMsg)
+		end
+		LVL.sendState(p, true)
+	end, 100, pid, overflow, toCap == 0)
 
 	return toCap
 end
@@ -780,6 +791,22 @@ function lvlLogout.onLogout(player)
 	return true
 end
 lvlLogout:register()
+
+-- Periodic lightweight sync (dirty-checked: 0 packets sent for idle players, guarantees HUD never drifts)
+local lvlSyncEvent = GlobalEvent("OtMadnessVirtualLevelsSync")
+function lvlSyncEvent.onThink(interval)
+	local players = Game.getPlayers()
+	for i = 1, #players do
+		local p = players[i]
+		local st = levelCache[p:getGuid()]
+		if st and st.active then
+			LVL.sendState(p)
+		end
+	end
+	return true
+end
+lvlSyncEvent:interval(1000)
+lvlSyncEvent:register()
 
 -- ============================================================================
 -- TalkActions: !level / !xp (player) + /setlevel, /addxp, /xpcurve (GOD)
