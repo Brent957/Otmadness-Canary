@@ -2619,7 +2619,6 @@
 		<attribute key="slotType" value="necklace" />
 		<attribute key="weight" value="330" />
 		<attribute key="armor" value="40" />
-		<attribute key="absorbpercentall" value="25" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="script" value="moveevent" />
 	</item>
@@ -2627,7 +2626,6 @@
 		<attribute key="slotType" value="necklace" />
 		<attribute key="weight" value="330" />
 		<attribute key="armor" value="45" />
-		<attribute key="absorbpercentall" value="30" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="script" value="moveevent" />
 	</item>
@@ -2635,7 +2633,6 @@
 		<attribute key="slotType" value="necklace" />
 		<attribute key="weight" value="330" />
 		<attribute key="armor" value="35" />
-		<attribute key="absorbpercentall" value="20" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="script" value="moveevent" />
 	</item>
@@ -2643,7 +2640,6 @@
 		<attribute key="slotType" value="necklace" />
 		<attribute key="weight" value="330" />
 		<attribute key="armor" value="50" />
-		<attribute key="absorbpercentall" value="35" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="script" value="moveevent" />
 	</item>
@@ -2727,21 +2723,18 @@
 	<item id="828" article="a" name="lightning lords helmet">
 		<attribute key="weight" value="6800" />
 		<attribute key="armor" value="45" />
-		<attribute key="absorbpercentall" value="50" />
 		<attribute key="slottype" value="head" />
 		<attribute key="script" value="moveevent" />
 	</item>
 	<item id="829" article="a" name="ice kings helmet">
 		<attribute key="weight" value="6800" />
 		<attribute key="armor" value="60" />
-		<attribute key="absorbpercentall" value="70" />
 		<attribute key="slottype" value="head" />
 		<attribute key="script" value="moveevent" />
 	</item>
 	<item id="830" article="a" name="assassins helmet">
 		<attribute key="weight" value="6800" />
 		<attribute key="armor" value="50" />
-		<attribute key="absorbpercentall" value="60" />
 		<attribute key="slottype" value="head" />
 		<attribute key="script" value="moveevent" />
 	</item>
@@ -2911,7 +2904,6 @@
 	<item id="894" article="a" name="Rapehat of the Jesker">
 		<attribute key="weight" value="6800" />
 		<attribute key="armor" value="777" />
-		<attribute key="absorbpercentall" value="77" />
 		<attribute key="skillclub" value="100" />
 		<attribute key="slottype" value="head" />
 		<attribute key="script" value="moveevent" />
@@ -6539,7 +6531,6 @@
 		<attribute key="slotType" value="necklace" />
 		<attribute key="weight" value="330" />
 		<attribute key="armor" value="20" />
-		<attribute key="absorbpercentall" value="10" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="script" value="moveevent" />
 	</item>
@@ -6547,7 +6538,6 @@
 		<attribute key="slotType" value="necklace" />
 		<attribute key="weight" value="330" />
 		<attribute key="armor" value="25" />
-		<attribute key="absorbpercentall" value="12" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="script" value="moveevent" />
 	</item>
@@ -6560,7 +6550,6 @@
 		<attribute key="slotType" value="necklace" />
 		<attribute key="weight" value="330" />
 		<attribute key="armor" value="69" />
-		<attribute key="absorbpercentall" value="37" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="script" value="moveevent" />
 	</item>
@@ -6577,7 +6566,6 @@
 		<attribute key="slotType" value="necklace" />
 		<attribute key="weight" value="330" />
 		<attribute key="armor" value="999" />
-		<attribute key="absorbpercentall" value="37" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="script" value="moveevent" />
 	</item>
@@ -6623,7 +6611,6 @@
 		<attribute key="slotType" value="necklace" />
 		<attribute key="weight" value="330" />
 		<attribute key="armor" value="10" />
-		<attribute key="absorbpercentall" value="2" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="script" value="moveevent" />
 	</item>
@@ -6787,7 +6774,6 @@
 		<attribute key="slotType" value="necklace" />
 		<attribute key="weight" value="330" />
 		<attribute key="armor" value="60" />
-		<attribute key="absorbpercentall" value="40" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="script" value="moveevent" />
 	</item>
@@ -7001,7 +6987,6 @@
 		<attribute key="armor" value="420" />
 		<attribute key="charges" value="999" />
 		<attribute key="showcharges" value="1" />
-		<attribute key="absorbpercentall" value="42" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="script" value="moveevent" />
 	</item>
@@ -7009,7 +6994,6 @@
 		<attribute key="slotType" value="necklace" />
 		<attribute key="weight" value="330" />
 		<attribute key="armor" value="30" />
-		<attribute key="absorbpercentall" value="15" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="script" value="moveevent" />
 	</item>
@@ -7017,7 +7001,6 @@
 		<attribute key="slotType" value="necklace" />
 		<attribute key="weight" value="330" />
 		<attribute key="armor" value="60" />
-		<attribute key="absorbpercentall" value="40" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="script" value="moveevent" />
 	</item>
@@ -7045,7 +7028,6 @@
 		<attribute key="slotType" value="necklace" />
 		<attribute key="weight" value="330" />
 		<attribute key="armor" value="15" />
-		<attribute key="absorbpercentall" value="5" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="script" value="moveevent" />
 	</item>
@@ -7787,7 +7769,6 @@
 	<item id="3229" article="The" name="Epic Full Plate-Helm of the Ancients">
 		<attribute key="weight" value="80" />
 		<attribute key="slottype" value="head" />
-		<attribute key="absorbpercentall" value="70" />
 		<attribute key="skillsword" value="100" />
 		<attribute key="skillclub" value="100" />
 		<attribute key="skillaxe" value="100" />
@@ -7800,7 +7781,6 @@
 		<attribute key="weight" value="80" />
 		<attribute key="slottype" value="head" />
 		<attribute key="decayto" value="3229" />
-		<attribute key="absorbpercentall" value="90" />
 		<attribute key="skillsword" value="500" />
 		<attribute key="skillclub" value="500" />
 		<attribute key="skillaxe" value="500" />
@@ -9211,7 +9191,6 @@
 	<item id="3365" article="a" name="bling bling helmet">
 		<attribute key="weight" value="6800" />
 		<attribute key="armor" value="30" />
-		<attribute key="absorbpercentall" value="20" />
 		<attribute key="slottype" value="head" />
 		<attribute key="script" value="moveevent" />
 	</item>
@@ -9245,14 +9224,12 @@
 		<attribute key="description" value="It is the Helmet of all that has been or will be." />
 		<attribute key="weight" value="1200" />
 		<attribute key="armor" value="969" />
-		<attribute key="absorbpercentall" value="90" />
 		<attribute key="slottype" value="head" />
 		<attribute key="script" value="moveevent" />
 	</item>
 	<item id="3369" article="a" name="mad helmet">
 		<attribute key="weight" value="6800" />
 		<attribute key="armor" value="15" />
-		<attribute key="absorbpercentall" value="5" />
 		<attribute key="slottype" value="head" />
 		<attribute key="script" value="moveevent" />
 	</item>
@@ -9365,14 +9342,12 @@
 	<item id="3384" article="a" name="Xen-Helmet">
 		<attribute key="weight" value="6800" />
 		<attribute key="armor" value="111" />
-		<attribute key="absorbpercentall" value="90" />
 		<attribute key="slottype" value="head" />
 		<attribute key="script" value="moveevent" />
 	</item>
 	<item id="3385" article="a" name="kings helmet">
 		<attribute key="weight" value="6800" />
 		<attribute key="armor" value="20" />
-		<attribute key="absorbpercentall" value="10" />
 		<attribute key="slottype" value="head" />
 		<attribute key="script" value="moveevent" />
 	</item>
@@ -9384,7 +9359,6 @@
 	<item id="3387" article="a" name="demon slayers helmet">
 		<attribute key="weight" value="6800" />
 		<attribute key="armor" value="40" />
-		<attribute key="absorbpercentall" value="40" />
 		<attribute key="slottype" value="head" />
 		<attribute key="script" value="moveevent" />
 	</item>
@@ -9401,14 +9375,12 @@
 	<item id="3390" article="a" name="inferno helmet">
 		<attribute key="weight" value="6800" />
 		<attribute key="armor" value="70" />
-		<attribute key="absorbpercentall" value="80" />
 		<attribute key="slottype" value="head" />
 		<attribute key="script" value="moveevent" />
 	</item>
 	<item id="3391" article="a" name="gladiators helmet">
 		<attribute key="weight" value="6800" />
 		<attribute key="armor" value="35" />
-		<attribute key="absorbpercentall" value="30" />
 		<attribute key="slottype" value="head" />
 		<attribute key="script" value="moveevent" />
 	</item>
@@ -9493,7 +9465,6 @@
 	<item id="3400" article="a" name="dragon slayers helmet">
 		<attribute key="weight" value="6800" />
 		<attribute key="armor" value="25" />
-		<attribute key="absorbpercentall" value="15" />
 		<attribute key="slottype" value="head" />
 		<attribute key="script" value="moveevent" />
 	</item>
@@ -9561,7 +9532,6 @@
 	<item id="3408" article="a" name="SleepLess DeathGaze">
 		<attribute key="weight" value="6800" />
 		<attribute key="armor" value="999" />
-		<attribute key="absorbpercentall" value="83" />
 		<attribute key="slottype" value="head" />
 		<attribute key="script" value="moveevent" />
 	</item>
@@ -10319,7 +10289,6 @@
 	<item id="3574" article="a" name="Archmages Helmet">
 		<attribute key="weight" value="6800" />
 		<attribute key="armor" value="70" />
-		<attribute key="absorbpercentall" value="90" />
 		<attribute key="slottype" value="head" />
 		<attribute key="script" value="moveevent" />
 	</item>
@@ -21738,7 +21707,6 @@
 	<item id="8864" article="a" name="apollos helmet">
 		<attribute key="weight" value="6800" />
 		<attribute key="armor" value="1000000" />
-		<attribute key="absorbpercentall" value="99" />
 		<attribute key="slottype" value="head" />
 		<attribute key="script" value="moveevent" />
 	</item>
@@ -26455,7 +26423,6 @@
 		<attribute key="slotType" value="necklace" />
 		<attribute key="weight" value="330" />
 		<attribute key="armor" value="1337" />
-		<attribute key="absorbpercentall" value="40" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="script" value="moveevent" />
 	</item>

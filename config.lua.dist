@@ -675,4 +675,7 @@ postCapExpMode = "cubic"    -- "cubic" (OG Tibia L^3 formula), "linear" (flatten
 postCapBaseExp = "125B"     -- Base XP per level (only used if postCapExpMode is "linear" or "flat")
 postCapExpSlope = "2.5M"    -- Extra XP per level above cap (only used if postCapExpMode is "linear")
 
-
+-- OtMadness Damage Mitigation (Real-Tibia diminishing-returns curve)
+-- Reduction% = min(mitigationMaxPercent, (TotalRating / (TotalRating + mitigationScaleK)) * 100)
+mitigationScaleK = 150      -- Rating needed for 50% damage reduction (higher = squishier, lower = tankier)
+mitigationMaxPercent = 85   -- Hard mitigation ceiling % (prevents 100% damage immunity)

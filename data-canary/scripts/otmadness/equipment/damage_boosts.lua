@@ -204,6 +204,16 @@ function healthBoost.onHealthChange(creature, attacker, primaryDamage, primaryTy
 		end
 	end
 
+	local mit = OtMadness and OtMadness.Mitigation
+	if mit and mit.apply and creature and creature:isPlayer() then
+		if primaryDamage ~= 0 and primaryType ~= COMBAT_HEALING then
+			primaryDamage = mit.apply(creature, attacker, primaryDamage, primaryType, origin)
+		end
+		if secondaryDamage ~= 0 and secondaryType ~= COMBAT_HEALING then
+			secondaryDamage = mit.apply(creature, attacker, secondaryDamage, secondaryType, origin)
+		end
+	end
+
 	local sb = OtMadness and OtMadness.StackedBars
 	if sb and sb.processHealthDelta then
 		if primaryDamage ~= 0 then
@@ -228,6 +238,16 @@ function manaBoost.onManaChange(creature, attacker, primaryDamage, primaryType, 
 		if magicPercent ~= 0 or physicalPercent ~= 0 then
 			primaryDamage = applyBoostUncapped(primaryDamage, primaryType, origin, magicPercent, physicalPercent)
 			secondaryDamage = applyBoostUncapped(secondaryDamage, secondaryType, origin, magicPercent, physicalPercent)
+		end
+	end
+
+	local mit = OtMadness and OtMadness.Mitigation
+	if mit and mit.apply and creature and creature:isPlayer() then
+		if primaryDamage < 0 then
+			primaryDamage = mit.apply(creature, attacker, primaryDamage, primaryType, origin)
+		end
+		if secondaryDamage < 0 then
+			secondaryDamage = mit.apply(creature, attacker, secondaryDamage, secondaryType, origin)
 		end
 	end
 
