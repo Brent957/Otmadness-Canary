@@ -668,8 +668,9 @@ stackedBarSize = 10000000
 
 -- OtMadness Uncapped Virtual Levels & BigNum XP
 -- Engine level is safely pinned at engineLevelCap (keep <= 60000 to avoid 16-bit client wrap at 65,535)
--- Above engineLevelCap, per-level BigNum XP (K/M/B/T/aa..az..) handles up to 1e15 levels & 1e306 XP
+-- Above engineLevelCap, per-level BigNum XP (K/M/B/T/aa..az..) scales up to maxPlayerLevel (default 5,000,000)
 engineLevelCap = 50000
+maxPlayerLevel = 5000000    -- Hard max player level (supports plain numbers or BigNum strings like "5M")
 postCapExpMode = "cubic"    -- "cubic" (OG Tibia L^3 formula), "linear" (flattened), or "flat" (constant)
 postCapBaseExp = "125B"     -- Base XP per level (only used if postCapExpMode is "linear" or "flat")
 postCapExpSlope = "2.5M"    -- Extra XP per level above cap (only used if postCapExpMode is "linear")

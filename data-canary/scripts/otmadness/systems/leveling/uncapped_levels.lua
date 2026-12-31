@@ -69,13 +69,14 @@ local function tibiaExpForLevel(level)
 end
 
 local ENGINE_CAP = math.max(100, math.min(60000, math.floor(readConfigBigNum("engineLevelCap", 50000, 100))))
+local MAX_LEVEL = math.max(ENGINE_CAP, math.min(1e15, math.floor(readConfigBigNum("maxPlayerLevel", 5000000, ENGINE_CAP))))
 
 LVL.Config = {
 	OPCODE = 106,
 	KV_SCOPE = "otm_virtual_level",
 	ENGINE_LEVEL_CAP = ENGINE_CAP,
 	EXP_AT_ENGINE_CAP = tibiaExpForLevel(ENGINE_CAP),
-	MAX_VIRTUAL_LEVEL = 1e15, -- 1 quadrillion levels (exact integer in IEEE-754 double)
+	MAX_VIRTUAL_LEVEL = MAX_LEVEL, -- Hard max player level (default 5,000,000; configurable via maxPlayerLevel)
 	CURVE_MODE = readConfigMode("postCapExpMode", "cubic"), -- "cubic" (OG Tibia L^3) | "linear" | "flat"
 	POST_CAP_BASE_EXP = readConfigBigNum("postCapBaseExp", 125000000000, 1000), -- 125B (used by "linear"/"flat")
 	POST_CAP_EXP_SLOPE = readConfigBigNum("postCapExpSlope", 2500000, 0),       -- +2.5M XP/lvl (used by "linear")
@@ -202,11 +203,16 @@ local function loadState(player)
 	local savedCurXp = tonumber(kv:get("curxp")) or 0
 
 	if activeFlag == 1 and savedLevel and savedLevel >= LVL.Config.ENGINE_LEVEL_CAP then
+		local clamped = savedLevel > LVL.Config.MAX_VIRTUAL_LEVEL
 		state = {
 			active = true,
 			level = math.min(LVL.Config.MAX_VIRTUAL_LEVEL, math.max(savedLevel, engineLvl)),
-			curXp = math.max(0, savedCurXp),
+			curXp = clamped and 0 or math.max(0, savedCurXp),
+			clampedFromMax = clamped or nil,
 		}
+		if clamped then
+			saveState(player, state)
+		end
 	elseif engineLvl >= LVL.Config.ENGINE_LEVEL_CAP then
 		-- Existing character already at or past ENGINE_LEVEL_CAP: promote seamlessly into virtual tracking
 		local curExp = player:getExperience()
@@ -441,6 +447,14 @@ function LVL.sendState(player, force)
 	local encoded
 	if not state.active then
 		encoded = '{"t":"lvl","v":0}'
+	elseif state.level >= LVL.Config.MAX_VIRTUAL_LEVEL then
+		local totalXp = LVL.totalExpForLevel(LVL.Config.MAX_VIRTUAL_LEVEL)
+		encoded = string.format(
+			'{"t":"lvl","v":1,"lvl":"%s","tot":"%s","xp":"MAX","nxt":"MAX","rem":"0","pct":100,"xph":"0","mode":"%s"}',
+			jsonEscape(LVL.formatLevel(LVL.Config.MAX_VIRTUAL_LEVEL)),
+			jsonEscape(BN.format(totalXp)),
+			jsonEscape(LVL.Config.CURVE_MODE)
+		)
 	else
 		local nextCost = LVL.xpForNextLevel(state.level)
 		local totalXp = LVL.totalExpForLevel(state.level) + state.curXp
@@ -501,6 +515,13 @@ function LVL.addVirtualExperience(player, deltaXp, sendMessages)
 		state.curXp = 0
 	end
 
+	-- Already at hard max level: do not grant additional XP or spam popups
+	if state.level >= LVL.Config.MAX_VIRTUAL_LEVEL then
+		state.level = LVL.Config.MAX_VIRTUAL_LEVEL
+		state.curXp = 0
+		return 0
+	end
+
 	local oldLevel = state.level
 	local gainedLevels = advanceVirtualState(state, deltaXp)
 	saveState(player, state)
@@ -523,15 +544,16 @@ function LVL.addVirtualExperience(player, deltaXp, sendMessages)
 
 		local oldFmt = LVL.formatLevel(oldLevel)
 		local newFmt = LVL.formatLevel(state.level)
+		local maxSuffix = (state.level >= LVL.Config.MAX_VIRTUAL_LEVEL) and " (MAX LEVEL!)" or ""
 		if oldFmt == newFmt then
 			player:sendTextMessage(
 				MESSAGE_EVENT_ADVANCE,
-				string.format("You advanced +%s levels to Level %s.", LVL.formatLevel(gainedLevels), newFmt)
+				string.format("You advanced +%s levels to Level %s%s.", LVL.formatLevel(gainedLevels), newFmt, maxSuffix)
 			)
 		else
 			player:sendTextMessage(
 				MESSAGE_EVENT_ADVANCE,
-				string.format("You advanced from Level %s to Level %s.", oldFmt, newFmt)
+				string.format("You advanced from Level %s to Level %s%s.", oldFmt, newFmt, maxSuffix)
 			)
 		end
 	end
@@ -704,21 +726,29 @@ function lvlLogin.onLogin(player)
 
 	-- If an existing character logged in with engine level > ENGINE_LEVEL_CAP (e.g. 853k),
 	-- safely pin their C++ engine level back to ENGINE_LEVEL_CAP while keeping their full true level & HP/Mana!
-	if state.active and player:getEngineLevel() > LVL.Config.ENGINE_LEVEL_CAP then
+	if state.active and (player:getEngineLevel() > LVL.Config.ENGINE_LEVEL_CAP or state.clampedFromMax) then
 		local trueLevel = state.level
 		local voc = player:getVocation()
 		local hpPerLvl = voc and voc:getHealthGain() or 20
 		local mpPerLvl = voc and voc:getManaGain() or 20
 		local expectedMaxHp = math.max(150, 150 + hpPerLvl * math.max(0, trueLevel - 8))
 		local expectedMaxMp = math.max(55, 55 + mpPerLvl * math.max(0, trueLevel - 8))
-		syncEngineExpSafely(player, LVL.Config.ENGINE_LEVEL_CAP)
+		if player:getEngineLevel() > LVL.Config.ENGINE_LEVEL_CAP then
+			syncEngineExpSafely(player, LVL.Config.ENGINE_LEVEL_CAP)
+		end
 		local sb = OtMadness and OtMadness.StackedBars
 		if sb and sb.setPlayerMaxHealth and sb.setPlayerMaxMana then
-			local curHp, curMaxHp = sb.getPlayerHP(player)
-			local curMp, curMaxMp = sb.getPlayerMana(player)
-			sb.setPlayerMaxHealth(player, math.max(curMaxHp or 0, expectedMaxHp))
-			sb.setPlayerMaxMana(player, math.max(curMaxMp or 0, expectedMaxMp))
+			if state.clampedFromMax then
+				sb.setPlayerMaxHealth(player, expectedMaxHp)
+				sb.setPlayerMaxMana(player, expectedMaxMp)
+			else
+				local curHp, curMaxHp = sb.getPlayerHP(player)
+				local curMp, curMaxMp = sb.getPlayerMana(player)
+				sb.setPlayerMaxHealth(player, math.max(curMaxHp or 0, expectedMaxHp))
+				sb.setPlayerMaxMana(player, math.max(curMaxMp or 0, expectedMaxMp))
+			end
 		end
+		state.clampedFromMax = nil
 	end
 
 	if state.active then
@@ -776,10 +806,22 @@ function levelInfoCmd.onSay(player, words, param)
 		local prog = math.max(0, curExp - curFloor)
 		local pct = math.max(0, math.min(99, math.floor((prog / needed) * 100)))
 		player:sendTextMessage(MESSAGE_STATUS, string.format(
-			"[Level] %s | XP: %s / %s (%d%%) | Uncapped BigNum leveling activates automatically at Level %s (%s).",
-			LVL.formatLevel(lvl), BN.format(prog), BN.format(needed), pct,
+			"[Level] %s / %s | XP: %s / %s (%d%%) | BigNum leveling activates at Level %s (%s).",
+			LVL.formatLevel(lvl), LVL.formatLevel(LVL.Config.MAX_VIRTUAL_LEVEL),
+			BN.format(prog), BN.format(needed), pct,
 			LVL.formatLevel(LVL.Config.ENGINE_LEVEL_CAP), formatCurveSummary()
 		))
+		return true
+	end
+
+	if state.level >= LVL.Config.MAX_VIRTUAL_LEVEL then
+		player:sendTextMessage(MESSAGE_STATUS, string.format(
+			"[Level] %s [MAX LEVEL] | Total XP: %s | Curve: %s",
+			LVL.formatLevel(LVL.Config.MAX_VIRTUAL_LEVEL),
+			BN.format(LVL.totalExpForLevel(LVL.Config.MAX_VIRTUAL_LEVEL)),
+			formatCurveSummary()
+		))
+		LVL.sendState(player, true)
 		return true
 	end
 
@@ -787,8 +829,9 @@ function levelInfoCmd.onSay(player, words, param)
 	local pct = math.max(0, math.min(99, math.floor((state.curXp / nextCost) * 100)))
 	local xph = getXpPerHour(player)
 	player:sendTextMessage(MESSAGE_STATUS, string.format(
-		"[Level] %s [Uncapped] | Progress: %s / %s (%d%%) | XP/h: %s | Curve: %s",
+		"[Level] %s / %s | Progress: %s / %s (%d%%) | XP/h: %s | Curve: %s",
 		LVL.formatLevel(state.level),
+		LVL.formatLevel(LVL.Config.MAX_VIRTUAL_LEVEL),
 		BN.format(state.curXp),
 		BN.format(nextCost),
 		pct,
@@ -812,16 +855,20 @@ function setLevelCmd.onSay(player, words, param)
 		return true
 	end
 	if valStr == "" then
-		player:sendTextMessage(MESSAGE_STATUS, "Usage: /setlevel <level>[, playerName]  (e.g. /setlevel 250000, /setlevel 5M, /setlevel 1B)")
+		player:sendTextMessage(MESSAGE_STATUS, string.format(
+			"Usage: /setlevel <level>[, playerName]  (e.g. /setlevel 250000, /setlevel 1M, /setlevel 5M; max %s)",
+			LVL.formatLevel(LVL.Config.MAX_VIRTUAL_LEVEL)
+		))
 		return true
 	end
 	local val = BN.parse(valStr)
 	if not val or val < 1 then
-		player:sendCancelMessage("Invalid level. Examples: 50000, 250K, 5M, 1B")
+		player:sendCancelMessage("Invalid level. Examples: 50000, 250K, 1M, 5M")
 		return true
 	end
 	local finalLvl = LVL.setPlayerLevel(target, val)
-	player:sendTextMessage(MESSAGE_STATUS, string.format("Set %s to Level %s.", target:getName(), LVL.formatLevel(finalLvl)))
+	local capNote = (val > LVL.Config.MAX_VIRTUAL_LEVEL) and " (capped at max level)" or ""
+	player:sendTextMessage(MESSAGE_STATUS, string.format("Set %s to Level %s%s.", target:getName(), LVL.formatLevel(finalLvl), capNote))
 	return true
 end
 setLevelCmd:separator(" ")
@@ -866,8 +913,9 @@ function xpCurveCmd.onSay(player, words, param)
 	local raw = param:trim()
 	if raw == "" then
 		player:sendTextMessage(MESSAGE_STATUS, string.format(
-			"[XP Curve] Cap: %s | Curve: %s. Usage: /xpcurve mode <cubic|linear|flat> | base <amt> | slope <amt>",
+			"[XP Curve] EngineCap: %s | MaxLevel: %s | Curve: %s. Usage: /xpcurve mode <cubic|linear|flat> | max <level> | base <amt> | slope <amt>",
 			LVL.formatLevel(LVL.Config.ENGINE_LEVEL_CAP),
+			LVL.formatLevel(LVL.Config.MAX_VIRTUAL_LEVEL),
 			formatCurveSummary()
 		))
 		return true
@@ -875,7 +923,7 @@ function xpCurveCmd.onSay(player, words, param)
 
 	local key, valStr = raw:match("^(%S+)%s+(.+)$")
 	if not key or not valStr then
-		player:sendCancelMessage("Usage: /xpcurve mode <cubic|linear|flat> | base <amount> | slope <amount>")
+		player:sendCancelMessage("Usage: /xpcurve mode <cubic|linear|flat> | max <level> | base <amount> | slope <amount>")
 		return true
 	end
 	key = key:lower()
@@ -888,6 +936,13 @@ function xpCurveCmd.onSay(player, words, param)
 			return true
 		end
 		LVL.Config.CURVE_MODE = lo
+	elseif key == "max" then
+		local val = BN.parse(valStr)
+		if not val or val < LVL.Config.ENGINE_LEVEL_CAP or val > 1e15 then
+			player:sendCancelMessage(string.format("Invalid max level (min %s). Examples: 1M, 5M, 10M", LVL.formatLevel(LVL.Config.ENGINE_LEVEL_CAP)))
+			return true
+		end
+		LVL.Config.MAX_VIRTUAL_LEVEL = math.floor(val)
 	elseif key == "base" then
 		local val = BN.parse(valStr)
 		if not val or val < 1000 then
@@ -903,7 +958,7 @@ function xpCurveCmd.onSay(player, words, param)
 		end
 		LVL.Config.POST_CAP_EXP_SLOPE = val
 	else
-		player:sendCancelMessage("Unknown option '" .. key .. "'. Use mode, base, or slope.")
+		player:sendCancelMessage("Unknown option '" .. key .. "'. Use mode, max, base, or slope.")
 		return true
 	end
 
@@ -911,7 +966,8 @@ function xpCurveCmd.onSay(player, words, param)
 		LVL.sendState(p, true)
 	end
 	player:sendTextMessage(MESSAGE_STATUS, string.format(
-		"Updated XP curve -> %s (edit config.lua to persist).",
+		"Updated XP curve -> MaxLevel: %s | %s (edit config.lua to persist).",
+		LVL.formatLevel(LVL.Config.MAX_VIRTUAL_LEVEL),
 		formatCurveSummary()
 	))
 	return true
