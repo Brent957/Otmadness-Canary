@@ -41,6 +41,7 @@ local function readConfigNumber(key, fallback, minVal, maxVal)
 end
 
 MIT.Config = {
+	OPCODE = 106,
 	SCALE_K = readConfigNumber("mitigationScaleK", 150, 10, 100000),
 	MAX_PERCENT = readConfigNumber("mitigationMaxPercent", 85, 10, 95),
 	TIER_BONUS_PER_LEVEL = 0.10, -- +10% item mitigation rating per Forge Tier (Tier 10 = 2.0x)
@@ -273,6 +274,61 @@ function MIT.apply(creature, attacker, damage, combatType, origin)
 	return sign * mag
 end
 
+local lastMitPayload = {} -- [pid] = last JSON string sent (0 packets when idle)
+
+function MIT.sendPlayerState(player, force)
+	if not player or player:isRemoved() or not player:isUsingOtClient() then
+		return
+	end
+	local pid = player:getId()
+	local pct, totalRating, vocRating, gearRating, modeName = MIT.getPlayerMitigation(player)
+	local encoded = string.format(
+		'{"t":"mit","pct":%.2f,"tot":%.1f,"voc":%.1f,"gear":%.1f,"mode":"%s","k":%d,"cap":%d}',
+		pct, totalRating, vocRating, gearRating, modeName, MIT.Config.SCALE_K, MIT.Config.MAX_PERCENT
+	)
+	if not force and lastMitPayload[pid] == encoded then
+		return
+	end
+	lastMitPayload[pid] = encoded
+	player:sendExtendedOpcode(MIT.Config.OPCODE, encoded)
+end
+
+local mitLoginEv = CreatureEvent("OtMadnessMitigationLogin")
+function mitLoginEv.onLogin(player)
+	local pid = player:getId()
+	lastMitPayload[pid] = nil
+	addEvent(function(id)
+		local p = Player(id)
+		if p then
+			MIT.sendPlayerState(p, true)
+		end
+	end, 250, pid)
+	return true
+end
+mitLoginEv:register()
+
+local mitLogoutEv = CreatureEvent("OtMadnessMitigationLogout")
+function mitLogoutEv.onLogout(player)
+	lastMitPayload[player:getId()] = nil
+	return true
+end
+mitLogoutEv:register()
+
+-- Lightweight dirty-checked sync (updates Skills window automatically on gear/stance/skill changes; 0 packets when unchanged)
+local mitSyncEv = GlobalEvent("OtMadnessMitigationSync")
+function mitSyncEv.onThink(interval)
+	local players = Game.getPlayers()
+	for i = 1, #players do
+		local p = players[i]
+		if p:isUsingOtClient() then
+			MIT.sendPlayerState(p)
+		end
+	end
+	return true
+end
+mitSyncEv:interval(1000)
+mitSyncEv:register()
+
 -- Show Mitigation Rating on Look for all converted equipment
 if OtMadness.registerItemLookFormatter then
 	OtMadness.registerItemLookFormatter("mitigation", function(item)
@@ -298,6 +354,7 @@ function mitCmd.onSay(player, words, param)
 		"[Mitigation] Reduction: %.2f%% (Effective HP: %.2fx) | Total Rating: %.1f (Vocation [%s]: %.1f + Gear: %.1f) | Scale K: %d | Cap: %d%%",
 		pct, ehpMult, totalRating, modeName, vocRating, gearRating, MIT.Config.SCALE_K, MIT.Config.MAX_PERCENT
 	))
+	MIT.sendPlayerState(player, true)
 	return true
 end
 mitCmd:groupType("normal")
@@ -326,6 +383,9 @@ function mitKCmd.onSay(player, words, param)
 		if newCap and newCap >= 10 and newCap <= 95 then
 			MIT.Config.MAX_PERCENT = newCap
 		end
+	end
+	for _, p in ipairs(Game.getPlayers()) do
+		MIT.sendPlayerState(p, true)
 	end
 	player:sendTextMessage(MESSAGE_STATUS, string.format(
 		"[Mitigation] Updated live Scale K to %d and Cap to %d%%.",
